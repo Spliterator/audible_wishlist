@@ -2,6 +2,15 @@
 
 An Android app for a long Audible wishlist. It sorts and groups the list in ways Audible doesn't, and tells you when something changes.
 
+<p>
+  <img src="docs/screenshots/list.png" width="24%" alt="The wishlist with prices and star ratings">
+  <img src="docs/screenshots/franchise.png" width="24%" alt="The wishlist grouped by franchise">
+  <img src="docs/screenshots/book.png" width="24%" alt="One book, with its details and its own price limit">
+  <img src="docs/screenshots/changed.png" width="24%" alt="Books with a price drop or a Plus change">
+</p>
+
+The books and covers in these pictures are made up.
+
 - **Sort** by date added, price, Audible rating, Goodreads rating or length. **Group** by franchise, narrator or author.
   Tap the current one again to turn it around.
 - **Search** titles, authors, narrators and series.
@@ -26,7 +35,8 @@ It only reads the wishlist. Add and remove books in Audible. Works with audible.
 
 Needs JDK 21 (`JAVA_HOME`) and the Android SDK (platform 37.2), with `sdk.dir=...` in `local.properties`.
 
-- `gradlew testDebugUnitTest` runs the tests. `WISHLIST_SHOTS=<folder>` also saves a picture of each screen.
+- `gradlew testDebugUnitTest` runs the tests. `WISHLIST_SHOTS=<folder>` also saves a picture of each screen. The ones above
+  come from there.
 - `gradlew assembleRelease` builds the app, signed with your own debug key.
 
 ## Good to know

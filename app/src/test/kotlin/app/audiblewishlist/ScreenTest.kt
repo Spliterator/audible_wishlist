@@ -50,7 +50,7 @@ class ScreenTest {
     private val app get() = ApplicationProvider.getApplicationContext<TestApp>()
     private var scenario: ActivityScenario<MainActivity>? = null
 
-    @Before fun quietWork() = WorkManagerTestInitHelper.initializeTestWorkManager(app)
+    @Before fun prepare() { WorkManagerTestInitHelper.initializeTestWorkManager(app); drawCovers(app) }
     @After fun close() { scenario?.close() }
 
     private fun open(signedIn: Boolean = true, intent: Intent = Intent(app, MainActivity::class.java)) {
@@ -75,11 +75,10 @@ class ScreenTest {
     private fun shot(name: String) {
         val folder = System.getProperty("shots") ?: return
         File(folder).mkdirs()
-        File(folder, "$name.png").outputStream().use { ui.onAllNodes(isRoot()).onFirst().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
-        // A book's page is a window of its own, which the picture above leaves out.
-        val window = ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }?.window?.decorView ?: return
-        val picture = Bitmap.createBitmap(window.width, window.height, Bitmap.Config.ARGB_8888).also { window.draw(android.graphics.Canvas(it)) }
-        File(folder, "$name window.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val picture = ui.onAllNodes(isRoot()).onFirst().captureToImage().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, true)
+        // A book's page is a window of its own, so it's drawn over the list here.
+        ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }?.window?.decorView?.draw(android.graphics.Canvas(picture))
+        File(folder, "$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
     private fun change(title: String, vararg changes: Pair<String, JsonElement>) {
         app.wishlist = JsonObject(recorded + ("products" to JsonArray(recorded["products"]!!.jsonArray.map {
