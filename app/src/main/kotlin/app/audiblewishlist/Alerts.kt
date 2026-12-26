@@ -22,6 +22,7 @@ data class PricePoint(val date: String, val price: Int)
 
 const val LEAVING_DAYS = 14L
 const val NEWS_DAYS = 14L
+const val SALE_DAYS = 30L
 
 /** Everything the app remembers, apart from the sign-in. */
 @Serializable
@@ -44,6 +45,18 @@ data class Shelf(
 
 fun Book.leavesSoon(today: LocalDate): Boolean =
     plusUntil?.let { ChronoUnit.DAYS.between(today, LocalDate.parse(it)) in 0..LEAVING_DAYS } == true
+
+/**
+ * Audible doesn't mark sales, and nearly every member price is below the list price. But the usual member price is never
+ * less than half of it, so anything lower is a sale. So is a recent drop of 10% or more.
+ */
+fun Shelf.onSale(book: Book, today: LocalDate): Boolean {
+    val price = book.price ?: return false
+    if (book.owned) return false
+    if (book.listPrice != null && price * 2 < book.listPrice) return true
+    val (before, now) = prices[book.asin].orEmpty().takeLast(2).takeIf { it.size == 2 } ?: return false
+    return now.price * 10L <= before.price * 9L && LocalDate.parse(now.date) > today.minusDays(SALE_DAYS)
+}
 
 /** Takes in a fresh wishlist. Returns the new shelf and what changed enough to tell about. */
 fun Shelf.take(fresh: List<Book>, today: LocalDate, now: Long): Pair<Shelf, List<Alert>> {

@@ -8,6 +8,8 @@ Facts checked against the live service on 2026-12-26:
   `Authorization: Bearer` gives a 400.
 - **Goodreads:** Audible sends the ratings itself with response group `goodreads_ratings`. Some books have none. No scraping needed.
 - **Price:** `price.lowest_price` is the member's cash price, `list_price` the full one. Neither is there when a book isn't for sale.
+- **Sales:** nothing in the reply marks one (`type` is always `member`, badges are null). 103 of 105 books were 10 to 50% below list,
+  never under half, so `onSale` in `Alerts.kt` counts less than half, or a recent drop.
 - **Plus:** `customer_rights.is_consumable` without `is_consumable_indefinitely`. `is_consumable_until` is the last day, 2099 means no end.
   `is_consumable_indefinitely` means owned. The `plans` field is misleading (every book has `AccessViaMusic`).
 - **Franchise:** Black Library books carry about 20 series names, so they are grouped by publisher as "Warhammer" (`FRANCHISES` in `Book.kt`).

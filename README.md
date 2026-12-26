@@ -16,6 +16,7 @@ The books and covers in these pictures are made up.
 - **Sort** by date added, price, Audible rating, Goodreads rating or length. **Group** by franchise, narrator or author.
   Tap the current one again to turn it around.
 - **Search** titles, authors, narrators and series.
+- **Sale** shows only the books that are cheaper than the usual member price.
 - **See** what's in Plus, when it leaves, what you own and what isn't for sale.
 - **Alerts**, checked twice a day: a price limit for all books or for one, a big price drop, a book joining or leaving Plus,
   a book that can be bought again. **Changed** lists the last two weeks of them.

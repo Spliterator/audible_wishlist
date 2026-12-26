@@ -74,9 +74,10 @@ fun Notice(text: String, modifier: Modifier = Modifier) = Text(
 private fun ListScreen(model: AppModel, shelf: Shelf) {
     val today = LocalDate.now()
     val news = remember(shelf.news) { shelf.news.associateBy { it.asin } }
-    val groups = remember(shelf.books, shelf.sort, shelf.flipped, model.query, model.show, news) {
+    val sales = remember(shelf.books, shelf.prices, today) { shelf.books.filter { shelf.onSale(it, today) }.map { it.asin }.toSet() }
+    val groups = remember(shelf.books, shelf.sort, shelf.flipped, model.query, model.show, news, sales) {
         val books = shelf.books.filter {
-            when (model.show) { Show.All -> true; Show.Plus -> it.plus; Show.News -> it.asin in news }
+            when (model.show) { Show.All -> true; Show.Sale -> it.asin in sales; Show.Plus -> it.plus; Show.News -> it.asin in news }
         }
         arrange(books, shelf.sort, shelf.flipped, model.query)
     }
@@ -97,6 +98,7 @@ private fun ListScreen(model: AppModel, shelf: Shelf) {
         }
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
             Choice("All ${shelf.books.size}", model.show == Show.All) { model.show = Show.All }
+            Choice("Sale ${sales.size}", model.show == Show.Sale) { model.show = Show.Sale }
             Choice("In Plus ${shelf.books.count { it.plus }}", model.show == Show.Plus) { model.show = Show.Plus }
             Choice("Changed ${shelf.books.count { it.asin in news }}", model.show == Show.News) { model.show = Show.News }
         }
@@ -110,6 +112,10 @@ private fun ListScreen(model: AppModel, shelf: Shelf) {
             Text(if (model.busy) "Checking Audible" else checked(shelf.checkedAt), style = Look.tiny, color = Look.muted)
             LinkButton("Check now", enabled = !model.busy && model.signedIn, onClick = model::refresh)
         }
+        if (model.show == Show.Sale) Text(
+            "More than half off the list price, or down 10% or more in the last $SALE_DAYS days. The usual member discount doesn't count.",
+            Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp), Look.muted, style = Look.small,
+        )
         if (model.show == Show.News) Text(
             "Price drops, Plus changes and books back on sale from the last $NEWS_DAYS days. Settings has the exact rules.",
             Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp), Look.muted, style = Look.small,
@@ -127,7 +133,7 @@ private fun ListScreen(model: AppModel, shelf: Shelf) {
                     }
                 }
                 items(group.books, key = { it.asin }) { book ->
-                    BookRow(book, news[book.asin], shelf.targets[book.asin], shelf.stars, today) { model.opened = book.asin }
+                    BookRow(book, book.asin in sales, news[book.asin], shelf.targets[book.asin], shelf.stars, today) { model.opened = book.asin }
                     HorizontalDivider(color = Look.line)
                 }
             }
@@ -137,6 +143,7 @@ private fun ListScreen(model: AppModel, shelf: Shelf) {
 
 private fun nothing(model: AppModel) = when {
     model.query.isNotBlank() -> "No wishlist book matches \"${model.query.trim()}\"."
+    model.show == Show.Sale -> "Nothing on your wishlist is on sale right now."
     model.show == Show.Plus -> "None of your wishlist is in Plus right now."
     model.show == Show.News -> "Nothing changed in the last $NEWS_DAYS days."
     else -> "Your wishlist is empty."
@@ -192,7 +199,7 @@ private fun Choice(text: String, selected: Boolean, onClick: () -> Unit) = Box(
 }
 
 @Composable
-private fun BookRow(book: Book, news: Alert?, target: Int?, stars: Boolean, today: LocalDate, open: () -> Unit) = Row(
+private fun BookRow(book: Book, sale: Boolean, news: Alert?, target: Int?, stars: Boolean, today: LocalDate, open: () -> Unit) = Row(
     Modifier.fillMaxWidth().clickable(onClick = open).padding(horizontal = 16.dp, vertical = 12.dp), Arrangement.spacedBy(12.dp),
 ) {
     Cover(book, Modifier.size(84.dp))
@@ -206,6 +213,7 @@ private fun BookRow(book: Book, news: Alert?, target: Int?, stars: Boolean, toda
         book.seriesText()?.let { Line(it) }
         Ratings(book, stars, Modifier.padding(top = 3.dp))
         status(book, today)?.let { (text, color) -> Text(text, Modifier.padding(top = 3.dp), color, style = Look.small, fontWeight = FontWeight.Medium) }
+        if (sale) book.percentOff()?.let { Text("Sale, $it% off list price", Modifier.padding(top = 3.dp), Look.good, style = Look.small, fontWeight = FontWeight.Medium) }
         // Leaving Plus is already in the line above.
         news?.text?.takeUnless { it.startsWith("Leaves Plus") }?.let { Text(it, Modifier.padding(top = 3.dp), Look.good, style = Look.small, fontWeight = FontWeight.Medium) }
         target?.let { Text("Alert at ${money(it)}", Modifier.padding(top = 3.dp), Look.muted, style = Look.tiny) }
@@ -221,6 +229,7 @@ fun Cover(book: Book, modifier: Modifier) = AsyncImage(
 )
 
 fun priceText(book: Book) = book.price?.let(::money) ?: "No price"
+fun Book.percentOff() = if (price == null || listPrice == null || price >= listPrice) null else (listPrice - price) * 100 / listPrice
 fun Book.seriesText() = series?.let { if (number == null) it else "$it, book $number" }
 
 fun status(book: Book, today: LocalDate) = when {

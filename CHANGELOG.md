@@ -9,6 +9,13 @@ push, and add the APK to a GitHub release. Build it on the same PC every time: o
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-26
+
+### Added
+
+- "Sale" shows only the books that are cheaper than usual: more than half off the list price, or down 10% or more in the last
+  30 days. The usual member discount doesn't count, since nearly every book has it. Books on sale also say so in the list.
+
 ## [0.2.0] - 2026-12-26
 
 ### Added

@@ -97,6 +97,24 @@ class ScreenTest {
         shot("plus")
     }
 
+    @Test fun `Sale shows only what is cheaper than the usual member price`() {
+        change("Deep Stair", "price" to buildJsonObject {
+            putJsonObject("lowest_price") { put("base", 4.989999771118164) }
+            putJsonObject("list_price") { put("base", 23.450000762939453) }
+        })
+        open()
+        tap("Sale 1")
+        see("Deep Stair"); see("Sale, 78% off list price"); see("The usual member discount")
+        assertFalse(shows("Paper Engines"))
+        shot("sale")
+    }
+
+    @Test fun `Sale says when there is none`() {
+        open()
+        tap("Sale 0")
+        see("Nothing on your wishlist is on sale")
+    }
+
     @Test fun `sorts, turns around and groups`() {
         open()
         tap("Price")
