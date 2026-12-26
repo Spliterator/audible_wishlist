@@ -11,8 +11,8 @@ android {
         applicationId = "app.audiblewishlist"
         minSdk = 33
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
     // Meant to be built and installed over USB by the person using it, so the debug key is enough.
     buildTypes { release { signingConfig = signingConfigs.getByName("debug") } }

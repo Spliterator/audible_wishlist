@@ -25,6 +25,8 @@ object Look {
     val muted = Color(0xFFA0A4AD)
     val good = Color(0xFF8FD6B0)
     val soon = Color(0xFFF0B36A)
+    val audible = Color(0xFFF7941D)
+    val goodreads = Color(0xFF55B867)
     val warning = Color(0xFF2B1D1B)
 
     val big = TextStyle(fontSize = 24.sp, lineHeight = 31.sp, fontWeight = FontWeight.SemiBold)
@@ -32,6 +34,7 @@ object Look {
     val body = TextStyle(fontSize = 14.sp, lineHeight = 20.sp)
     val small = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
     val tiny = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontFeatureSettings = "tnum")
+    val stars = TextStyle(fontSize = 14.sp, lineHeight = 16.sp)
 }
 
 private val colors = darkColorScheme(

@@ -42,7 +42,7 @@ class CheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 /** One notification per check, however many books changed. */
 fun tell(context: Context, alerts: List<Alert>) {
     if (alerts.size == 1) notify(context, 1, alerts[0].title, listOf(alerts[0].text))
-    else notify(context, 1, "News on ${alerts.size} wishlist books", alerts.map { "${it.title}: ${it.text}" })
+    else notify(context, 1, "${alerts.size} wishlist books changed", alerts.map { "${it.title}: ${it.text}" })
 }
 
 private fun notify(context: Context, id: Int, title: String, lines: List<String>) {

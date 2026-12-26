@@ -8,6 +8,22 @@ run the tests, build with `gradlew assembleRelease`, install and try it on the p
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
+### Added
+
+- Ratings show as stars: orange for Audible, green for Goodreads. "Show as stars" in the settings switches back to numbers.
+
+### Changed
+
+- The app is now called Audible Wishlist.
+- "News" is now "Changed", and says what it lists.
+- The bell is now a settings button, since it holds more than alerts.
+
+### Fixed
+
+- Descriptions no longer show HTML codes such as `</p>`.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added

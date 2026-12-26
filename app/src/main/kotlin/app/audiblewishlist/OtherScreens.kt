@@ -57,10 +57,17 @@ fun SignInScreen(model: AppModel) = Column(Modifier.fillMaxSize()) {
 }
 
 @Composable
-fun AlertsScreen(model: AppModel, shelf: Shelf) = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+fun SettingsScreen(model: AppModel, shelf: Shelf) = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
     val rules = shelf.rules
-    Top("Alerts") { model.page = Page.List }
+    Top("Settings") { model.page = Page.List }
     Column(Modifier.padding(horizontal = 16.dp), Arrangement.spacedBy(4.dp)) {
+        Text("Ratings", style = Look.title)
+        Rule("Show as stars", shelf.stars, model::showStars)
+        if (shelf.stars) Row(Modifier.padding(bottom = 16.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+            Text("★ Audible", color = Look.audible, style = Look.small)
+            Text("★ Goodreads", color = Look.goodreads, style = Look.small)
+        }
+        Text("Alerts", style = Look.title)
         Text("Checked twice a day. Tap a book to give it its own price limit.", style = Look.body, color = Look.muted)
         Spacer(Modifier.height(8.dp))
         NumberRule("Price falls to this or less", "$", "", rules.priceAtMost?.let { it / 100.0 }, 8.0) { value ->
@@ -75,7 +82,7 @@ fun AlertsScreen(model: AppModel, shelf: Shelf) = Column(Modifier.fillMaxSize().
         Spacer(Modifier.height(16.dp))
         model.problem?.let { Notice(it) }
         if (model.signedIn) QuietButton("Sign out of Audible", Modifier.fillMaxWidth(), !model.busy, model::signOut)
-        Text("Wishlist ${BuildConfig.VERSION_NAME}", Modifier.padding(vertical = 16.dp), Look.muted, style = Look.tiny)
+        Text("Audible Wishlist ${BuildConfig.VERSION_NAME}", Modifier.padding(vertical = 16.dp), Look.muted, style = Look.tiny)
     }
 }
 
@@ -125,10 +132,13 @@ fun BookSheet(book: Book, shelf: Shelf, model: AppModel, openBook: (String) -> U
         Fact("Series", book.seriesText())
         Fact("Length", book.minutes?.let(::length))
         Fact("Released", book.released)
-        Fact("Ratings", ratings(book)?.replace("   ", "\n"))
+        scores(book).forEach { score ->
+            if (shelf.stars) Row { Text(score.site, Modifier.width(96.dp), Look.muted, style = Look.small); Stars(score) }
+            else Fact(score.site, "%.1f (%,d)".format(score.value, score.count))
+        }
         Fact("Price", book.price?.let { price -> money(price) + (book.listPrice?.takeIf { it > price }?.let { ", list price ${money(it)}" } ?: "") })
         Fact("Lowest seen", shelf.prices[book.asin]?.minByOrNull { it.price }?.let { "${money(it.price)} on ${shortDate(LocalDate.parse(it.date))}" })
-        book.summary?.let { Text(it, style = Look.body, color = Look.muted) }
+        book.summary?.let(::plainText)?.let { Text(it, style = Look.body, color = Look.muted) }
         if (!book.owned) {
             Text("Tell me when it costs this or less", style = Look.body)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -21,7 +21,7 @@ data class Alert(val asin: String, val title: String, val text: String, val date
 data class PricePoint(val date: String, val price: Int)
 
 const val LEAVING_DAYS = 14L
-private const val NEWS_DAYS = 14L
+const val NEWS_DAYS = 14L
 
 /** Everything the app remembers, apart from the sign-in. */
 @Serializable
@@ -38,6 +38,8 @@ data class Shelf(
     val toldLeaving: Map<String, String> = emptyMap(),
     val sort: Sort = Sort.Added,
     val flipped: Boolean = false,
+    /** Ratings as stars, or else as numbers. */
+    val stars: Boolean = true,
 )
 
 fun Book.leavesSoon(today: LocalDate): Boolean =

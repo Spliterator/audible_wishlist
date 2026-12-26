@@ -88,6 +88,22 @@ private fun JsonObject.number(name: String) = (get(name) as? JsonPrimitive)?.dou
 private fun JsonObject.flag(name: String) = (get(name) as? JsonPrimitive)?.booleanOrNull
 private fun JsonObject.cents() = number("base")?.let { (it * 100).roundToInt() }
 
+private val BREAK = Regex("""\s*(<br\s*/?>|</(p|div|li)>)\s*""", RegexOption.IGNORE_CASE)
+private val TAG = Regex("""</?[a-z][^>]*(>|$)""", RegexOption.IGNORE_CASE)
+private val CODE = Regex("""&(#\d{1,7}|#[xX][0-9a-fA-F]{1,6}|[a-z]+);""")
+private val CODES = mapOf(
+    "amp" to "&", "lt" to "<", "gt" to ">", "quot" to "\"", "apos" to "'", "nbsp" to " ", "ndash" to "–", "mdash" to "—",
+    "hellip" to "…", "lsquo" to "‘", "rsquo" to "’", "ldquo" to "“", "rdquo" to "”",
+)
+
+/** Audible's descriptions are HTML. This keeps the words and the line breaks. */
+fun plainText(html: String): String = html.replace(BREAK, "\n").replace(TAG, "").replace(CODE) { match ->
+    val code = match.groupValues[1]
+    val number = if (code.startsWith("#x", true)) code.drop(2).toInt(16) else if (code.startsWith("#")) code.drop(1).toInt() else null
+    if (number == null) CODES[code] ?: match.value
+    else if (Character.isValidCodePoint(number)) String(Character.toChars(number)) else ""
+}.trim()
+
 fun money(cents: Int) = "$%,d.%02d".format(cents / 100, cents % 100)
 fun shortDate(date: LocalDate): String = date.format(java.time.format.DateTimeFormatter.ofPattern("MMM d", java.util.Locale.US))
 fun length(minutes: Int) = if (minutes < 60) "$minutes min" else "${minutes / 60} h ${minutes % 60} min"

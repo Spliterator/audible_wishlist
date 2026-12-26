@@ -8,7 +8,7 @@
         android:name=".App"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="Wishlist"
+        android:label="Audible Wishlist"
         android:theme="@style/Theme.Wishlist">
         <activity
             android:name=".MainActivity"

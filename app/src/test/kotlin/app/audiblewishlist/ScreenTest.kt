@@ -25,6 +25,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
 
 class TestApp : App() {
     var wishlist = recorded
@@ -69,11 +70,16 @@ class ScreenTest {
         node.performClick()
         ui.waitForIdle()
     }
+    private fun heard(text: String) = ui.onNodeWithContentDescription(text).assertExists()
     private fun top(text: String) = ui.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
     private fun shot(name: String) {
         val folder = System.getProperty("shots") ?: return
         File(folder).mkdirs()
-        File(folder, "$name.png").outputStream().use { ui.onAllNodes(isRoot()).let { all -> if (name == "book") all.filterToOne(hasAnyDescendant(hasText("Open in Audible"))) else all.onLast() }.captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File(folder, "$name.png").outputStream().use { ui.onAllNodes(isRoot()).onFirst().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        // A book's page is a window of its own, which the picture above leaves out.
+        val window = ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }?.window?.decorView ?: return
+        val picture = Bitmap.createBitmap(window.width, window.height, Bitmap.Config.ARGB_8888).also { window.draw(android.graphics.Canvas(it)) }
+        File(folder, "$name window.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
     private fun change(title: String, vararg changes: Pair<String, JsonElement>) {
         app.wishlist = JsonObject(recorded + ("products" to JsonArray(recorded["products"]!!.jsonArray.map {
@@ -83,7 +89,8 @@ class ScreenTest {
 
     @Test fun `shows the wishlist with prices, ratings and Plus`() {
         open()
-        see("$13.49"); see("Read by Nora Vance"); see("Audible 4.5 (1,267)"); see("Goodreads 3.9 (19,346)")
+        see("$13.49"); see("Read by Nora Vance"); heard("Audible 4.5 out of 5, 1,267 ratings"); heard("Goodreads 3.9 out of 5, 19,346 ratings")
+        assertFalse(shows("Audible 4.5"))
         shot("list")
         tap("In Plus 2")
         see("In Plus until Dec 31")
@@ -127,11 +134,29 @@ class ScreenTest {
         }
     }
 
+    @Test fun `a description shows without HTML`() {
+        open()
+        tap("Paper Engines")
+        see("A made-up story about salt & glass.")
+        assertFalse(shows("<p>") || shows("</p>"))
+    }
+
+    @Test fun `ratings can be numbers instead of stars`() {
+        open()
+        ui.onNodeWithContentDescription("Settings").performClick()
+        ui.onNodeWithContentDescription("Show as stars").performClick()
+        ui.onNodeWithContentDescription("Back").performClick()
+        see("Audible 4.5 (1,267)"); see("Goodreads 3.9 (19,346)")
+        ui.onNodeWithContentDescription("Audible 4.5 out of 5, 1,267 ratings").assertDoesNotExist()
+        shot("numbers")
+        assertFalse(app.shelf.value.stars)
+    }
+
     @Test fun `alert settings are kept`() {
         open()
-        ui.onNodeWithContentDescription("Alert settings").performClick()
+        ui.onNodeWithContentDescription("Settings").performClick()
         see("Checked twice a day")
-        shot("alerts")
+        shot("settings")
         ui.onNodeWithContentDescription("Price falls to this or less, amount").performTextReplacement("6")
         ui.onNodeWithContentDescription("A book joins Plus").performClick()
         ui.onNodeWithContentDescription("Price drops by at least").performClick()
@@ -167,7 +192,8 @@ class ScreenTest {
         open(intent = Intent(app, MainActivity::class.java).putExtra(SHOW_NEWS, true))
         see("$4.99, was $15.99")
         assertFalse(shows("Paper Engines"))
-        shot("news")
+        see("Changed 2"); see("Price drops, Plus changes")
+        shot("changed")
     }
 
     @Test fun `the background check tries again when offline`() {

@@ -43,6 +43,15 @@ class BookTest {
         assertEquals(Book("X", "Bare"), book)
     }
 
+    @Test fun `descriptions lose their HTML but keep words and lines`() {
+        assertEquals("One line.\nAnd & another.", plainText("<p>One <i>line</i>.</p> <p class=\"x\">And &amp; another.</p>"))
+        assertEquals("a\nb", plainText("a<br />b"))
+        assertEquals("It’s “fine” — é…", plainText("It&#8217;s &ldquo;fine&rdquo; &mdash; &#xE9;&hellip;"))
+        assertEquals("1 < 2 > 0, R&D, &unknown;", plainText("1 < 2 > 0, R&D, &unknown;"))
+        assertEquals("&lt;", plainText("&amp;lt;"))
+        assertEquals("Cut off", plainText("Cut off <i"))
+    }
+
     @Test fun `money and length`() {
         assertEquals("$13.05", money(1305))
         assertEquals("$1,000.00", money(100000))

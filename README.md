@@ -1,4 +1,4 @@
-# Wishlist
+# Audible Wishlist
 
 An Android app for a long Audible wishlist. It sorts and groups the list in ways Audible doesn't, and tells you when something changes.
 
@@ -7,7 +7,10 @@ An Android app for a long Audible wishlist. It sorts and groups the list in ways
 - **Search** titles, authors, narrators and series.
 - **See** what's in Plus, when it leaves, what you own and what isn't for sale.
 - **Alerts**, checked twice a day: a price limit for all books or for one, a big price drop, a book joining or leaving Plus,
-  a book that can be bought again. Change them behind the bell.
+  a book that can be bought again. **Changed** lists the last two weeks of them.
+- **Ratings** as stars (orange for Audible, green for Goodreads) or as numbers.
+
+Alerts and ratings are set behind the button beside the search box.
 
 It only reads the wishlist. Add and remove books in Audible. Works with audible.com (US) accounts.
 
@@ -17,7 +20,7 @@ It only reads the wishlist. Add and remove books in Audible. Works with audible.
 2. Open it and sign in on Amazon's page. Amazon then lists one more "Audible for iPhone" under your devices.
 3. Allow notifications.
 
-"Sign out of Audible" behind the bell takes that device off the account again.
+"Sign out of Audible" in the settings takes that device off the account again.
 
 ## Building
 
