@@ -1,5 +1,7 @@
 # Audible Wishlist
 
+[![CI](https://github.com/Spliterator/audible_wishlist/actions/workflows/ci.yml/badge.svg)](https://github.com/Spliterator/audible_wishlist/actions/workflows/ci.yml)
+
 An Android app for a long Audible wishlist. It sorts and groups the list in ways Audible doesn't, and tells you when something changes.
 
 <p>
@@ -25,7 +27,8 @@ It only reads the wishlist. Add and remove books in Audible. Works with audible.
 
 ## Setting it up
 
-1. Install: `adb install -r app/build/outputs/apk/release/app-release.apk`
+1. Download the APK from [Releases](https://github.com/Spliterator/audible_wishlist/releases/latest) and open it on the phone (Android 13 or
+   later). Android asks to allow installs from that source.
 2. Open it and sign in on Amazon's page. Amazon then lists one more "Audible for iPhone" under your devices.
 3. Allow notifications.
 
@@ -37,7 +40,8 @@ Needs JDK 21 (`JAVA_HOME`) and the Android SDK (platform 37.2), with `sdk.dir=..
 
 - `gradlew testDebugUnitTest` runs the tests. `WISHLIST_SHOTS=<folder>` also saves a picture of each screen. The ones above
   come from there.
-- `gradlew assembleRelease` builds the app, signed with your own debug key.
+- `gradlew assembleRelease` builds the app, signed with your own debug key. It can't update an app installed from Releases,
+  which has another key: uninstall that one first.
 
 ## Good to know
 

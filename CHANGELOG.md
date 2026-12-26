@@ -4,7 +4,8 @@ All notable changes. The format is [Keep a Changelog](https://keepachangelog.com
 [Semantic Versioning](https://semver.org/).
 
 To release: raise `versionCode` and `versionName` in `app/build.gradle.kts`, move the notes from Unreleased to the new version,
-run the tests, build with `gradlew assembleRelease`, install and try it on the phone, commit, tag `vX.Y.Z`.
+run the tests, build with `gradlew assembleRelease`, install and try it on the phone, commit, tag `vX.Y.Z`,
+push, and add the APK to a GitHub release. Build it on the same PC every time: only the same signing key can update installed apps.
 
 ## [Unreleased]
 
