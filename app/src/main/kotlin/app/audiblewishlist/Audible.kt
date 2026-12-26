@@ -1,0 +1,184 @@
+package app.audiblewishlist
+
+import java.io.File
+import java.io.IOException
+import java.security.MessageDigest
+import java.security.SecureRandom
+import java.util.Base64
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.*
+import okhttp3.*
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
+
+@Serializable
+data class Login(val refreshToken: String? = null, val accessToken: String? = null, val expiresAt: Long = 0)
+
+class SignInNeeded : IOException("Audible needs you to sign in again")
+
+// The sign-in follows github.com/mkb79/Audible. Amazon only knows Audible's own apps, so this app signs in as one.
+private const val DEVICE_TYPE = "A2CZJZGLK2JJVM"
+private const val APP_VERSION = "4.60"
+private const val MARKETPLACE = "AF2M0KC94RCEA"  // audible.com
+private const val PAGE = 50
+private const val PARTS = "contributors,customer_rights,goodreads_ratings,media,price,product_attrs,product_desc,product_extended_attrs,rating,series"
+
+/** The part of Audible this app uses. It only reads the wishlist and never changes it. */
+class Audible(private val http: OkHttpClient, folder: File, private val clock: () -> Long = System::currentTimeMillis) {
+    private val login = Saved(File(folder, "login.json"), Login.serializer(), Login())
+    private val refreshing = Mutex()
+    val signedIn: Boolean get() = login.value.refreshToken != null
+
+    /** One try at signing in. */
+    class SignIn {
+        private val random = SecureRandom()
+        internal val serial = String(CharArray(40) { LETTERS[random.nextInt(LETTERS.length)] })
+        internal val verifier = encode(ByteArray(32).also(random::nextBytes))
+        internal val clientId = "$serial#$DEVICE_TYPE".toByteArray().joinToString("") { "%02x".format(it) }
+
+        val page: String = "https://www.amazon.com/ap/signin".toHttpUrl().newBuilder()
+            .addQueryParameter("openid.oa2.response_type", "code")
+            .addQueryParameter("openid.oa2.code_challenge_method", "S256")
+            .addQueryParameter("openid.oa2.code_challenge", encode(MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray())))
+            .addQueryParameter("openid.return_to", "https://www.amazon.com/ap/maplanding")
+            .addQueryParameter("openid.assoc_handle", "amzn_audible_ios_us")
+            .addQueryParameter("openid.identity", "http://specs.openid.net/auth/2.0/identifier_select")
+            .addQueryParameter("pageId", "amzn_audible_ios")
+            .addQueryParameter("accountStatusPolicy", "P1")
+            .addQueryParameter("openid.claimed_id", "http://specs.openid.net/auth/2.0/identifier_select")
+            .addQueryParameter("openid.mode", "checkid_setup")
+            .addQueryParameter("openid.ns.oa2", "http://www.amazon.com/ap/ext/oauth/2")
+            .addQueryParameter("openid.oa2.client_id", "device:$clientId")
+            .addQueryParameter("openid.ns.pape", "http://specs.openid.net/extensions/pape/1.0")
+            .addQueryParameter("marketPlaceId", MARKETPLACE)
+            .addQueryParameter("openid.oa2.scope", "device_auth_access")
+            .addQueryParameter("forceMobileLayout", "true")
+            .addQueryParameter("openid.ns", "http://specs.openid.net/auth/2.0")
+            .addQueryParameter("openid.pape.max_auth_age", "0")
+            .build().toString()
+
+        /** The code in the address Amazon ends on, or null while the sign-in is still going. */
+        fun codeIn(address: String): String? {
+            val url = try { address.toHttpUrl() } catch (error: IllegalArgumentException) { return null }
+            if (url.host != "www.amazon.com" || url.encodedPath != "/ap/maplanding") return null
+            return url.queryParameter("openid.oa2.authorization_code")
+        }
+
+        private companion object {
+            val LETTERS = (('a'..'z') + ('A'..'Z') + ('0'..'9')).joinToString("")
+            fun encode(bytes: ByteArray): String = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+        }
+    }
+
+    suspend fun finish(signIn: SignIn, code: String) {
+        val body = buildJsonObject {
+            putJsonArray("requested_token_type") { add("bearer"); add("mac_dms"); add("website_cookies"); add("store_authentication_cookie") }
+            putJsonObject("cookies") { putJsonArray("website_cookies") { }; put("domain", ".amazon.com") }
+            putJsonObject("registration_data") {
+                put("domain", "Device")
+                put("app_version", APP_VERSION)
+                put("device_serial", signIn.serial)
+                put("device_type", DEVICE_TYPE)
+                put("device_name", "%FIRST_NAME%%FIRST_NAME_POSSESSIVE_STRING%%DUPE_STRATEGY_1ST%Audible for iPhone")
+                put("os_version", "26.2")
+                put("software_version", "46000856")
+                put("device_model", "iPhone")
+                put("app_name", "Audible")
+            }
+            putJsonObject("auth_data") {
+                put("client_id", signIn.clientId)
+                put("authorization_code", code)
+                put("code_verifier", signIn.verifier)
+                put("code_algorithm", "SHA-256")
+                put("client_domain", "DeviceLegacy")
+            }
+            putJsonArray("requested_extensions") { add("device_info"); add("customer_info") }
+        }
+        val reply = send(Request.Builder().url("https://api.amazon.com/auth/register").post(body.toString().toRequestBody(JSON)).build())
+        if (reply.code != 200) throw IOException("Amazon refused the sign-in (${reply.code})")
+        val bearer = reply.json()["response"].at("success").at("tokens").at("bearer")
+        val refresh = bearer.at("refresh_token").string() ?: throw IOException("Amazon's sign-in reply had no login in it")
+        login.update { Login(refresh, bearer.at("access_token").string(), expiry(bearer.at("expires_in").string())) }
+    }
+
+    /** Forgets the sign-in and takes this app off the Amazon account. Only this app: other devices stay. */
+    suspend fun signOut() {
+        val request = Request.Builder().url("https://api.amazon.com/auth/deregister")
+            .post("""{"deregister_all_existing_accounts":false}""".toRequestBody(JSON))
+        val reply = authorized(request)
+        if (reply.code != 200) throw IOException("Amazon refused to sign out (${reply.code})")
+        login.update { Login() }
+    }
+
+    /** The whole wishlist, or an exception. Never part of it: missing books would look like removed ones. */
+    suspend fun wishlist(): List<Book> {
+        val books = LinkedHashMap<String, Book>()
+        var total = 0
+        for (page in 0..100) {
+            val url = "https://api.audible.com/1.0/wishlist".toHttpUrl().newBuilder()
+                .addQueryParameter("num_results", "$PAGE").addQueryParameter("page", "$page")
+                .addQueryParameter("sort_by", "-DateAdded").addQueryParameter("image_sizes", "500")
+                .addQueryParameter("response_groups", PARTS).build()
+            val reply = authorized(Request.Builder().url(url))
+            if (reply.code != 200) throw IOException("Audible answered with an error (${reply.code})")
+            val json = reply.json()
+            total = json["total_results"].string()?.toIntOrNull() ?: throw IOException("Audible's reply had no wishlist in it")
+            val found = (json["products"] as? JsonArray).orEmpty().filterIsInstance<JsonObject>().map(::readBook)
+            found.associateByTo(books) { it.asin }
+            if (books.size >= total || found.isEmpty()) break
+        }
+        if (books.size < total) throw IOException("Audible sent only ${books.size} of $total books")
+        return books.values.toList()
+    }
+
+    private suspend fun authorized(request: Request.Builder): Reply {
+        val token = token(null)
+        val reply = send(request.header("x-amz-access-token", token).build())
+        return if (reply.code != 401) reply else send(request.header("x-amz-access-token", token(token)).build())
+    }
+
+    /** A working access token. `refused` is one Audible just turned down. */
+    private suspend fun token(refused: String?): String = refreshing.withLock {
+        val now = login.value
+        val refresh = now.refreshToken ?: throw SignInNeeded()
+        now.accessToken?.takeIf { it != refused && clock() < now.expiresAt }?.let { return it }
+        val form = FormBody.Builder().add("app_name", "Audible").add("app_version", APP_VERSION).add("source_token", refresh)
+            .add("requested_token_type", "access_token").add("source_token_type", "refresh_token").build()
+        val reply = send(Request.Builder().url("https://api.amazon.com/auth/token").post(form).build())
+        if (reply.code == 400 || reply.code == 401) {
+            login.update { Login() }
+            throw SignInNeeded()
+        }
+        if (reply.code != 200) throw IOException("Amazon answered with an error (${reply.code})")
+        val json = reply.json()
+        val token = json["access_token"].string() ?: throw IOException("Amazon's reply had no token in it")
+        login.update { it.copy(accessToken = token, expiresAt = expiry(json["expires_in"].string())) }
+        token
+    }
+
+    /** A minute early, so a token can't run out on the way. */
+    private fun expiry(seconds: String?) = clock() + ((seconds?.toLongOrNull() ?: 0) - 60) * 1000
+
+    private class Reply(val code: Int, val body: String) {
+        fun json(): JsonObject = try {
+            lenient.parseToJsonElement(body) as? JsonObject
+        } catch (error: kotlinx.serialization.SerializationException) {
+            null
+        } ?: throw IOException("The reply couldn't be read")
+    }
+
+    private suspend fun send(request: Request) = withContext(Dispatchers.IO) {
+        http.newCall(request).execute().use { Reply(it.code, it.body.string()) }
+    }
+
+    private companion object {
+        val JSON = "application/json".toMediaType()
+        fun JsonElement?.at(name: String): JsonElement? = (this as? JsonObject)?.get(name)
+        fun JsonElement?.string(): String? = (this as? JsonPrimitive)?.contentOrNull
+    }
+}

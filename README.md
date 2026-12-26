@@ -1,0 +1,39 @@
+# Wishlist
+
+An Android app for a long Audible wishlist. It sorts and groups the list in ways Audible doesn't, and tells you when something changes.
+
+- **Sort** by date added, price, Audible rating, Goodreads rating or length. **Group** by franchise, narrator or author.
+  Tap the current one again to turn it around.
+- **Search** titles, authors, narrators and series.
+- **See** what's in Plus, when it leaves, what you own and what isn't for sale.
+- **Alerts**, checked twice a day: a price limit for all books or for one, a big price drop, a book joining or leaving Plus,
+  a book that can be bought again. Change them behind the bell.
+
+It only reads the wishlist. Add and remove books in Audible. Works with audible.com (US) accounts.
+
+## Setting it up
+
+1. Install: `adb install -r app/build/outputs/apk/release/app-release.apk`
+2. Open it and sign in on Amazon's page. Amazon then lists one more "Audible for iPhone" under your devices.
+3. Allow notifications.
+
+"Sign out of Audible" behind the bell takes that device off the account again.
+
+## Building
+
+Needs JDK 21 (`JAVA_HOME`) and the Android SDK (platform 37.2), with `sdk.dir=...` in `local.properties`.
+
+- `gradlew testDebugUnitTest` runs the tests. `WISHLIST_SHOTS=<folder>` also saves a picture of each screen.
+- `gradlew assembleRelease` builds the app, signed with your own debug key.
+
+## Good to know
+
+This is a personal project, not made or approved by Audible, Amazon or Goodreads. It uses the interface of Audible's own apps, which
+isn't documented and can change at any time. Your login stays in the app's private storage on your phone and only goes to Amazon and
+Audible.
+
+Thanks to [mkb79/Audible](https://github.com/mkb79/Audible), whose documentation and Python code show how signing in works.
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,184 @@
+package app.audiblewishlist
+
+import android.app.Notification
+import android.app.NotificationManager
+import android.content.Intent
+import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.work.*
+import androidx.work.testing.TestListenableWorkerBuilder
+import androidx.work.testing.WorkManagerTestInitHelper
+import java.io.File
+import java.io.IOException
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.*
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+class TestApp : App() {
+    var wishlist = recorded
+    var offline = false
+    val web = Web {
+        if (offline) throw IOException("offline")
+        when (it.url.encodedPath) {
+            "/auth/register" -> Answer(body = REGISTERED)
+            "/auth/token" -> Answer(400)
+            "/1.0/wishlist" -> Answer(body = wishlist.toString())
+            else -> Answer(404)
+        }
+    }
+    override val http get() = web.http
+}
+
+/** The real app on Android's simulated screen, with Audible's recorded reply. */
+@RunWith(RobolectricTestRunner::class)
+@Config(application = TestApp::class, qualifiers = "w390dp-h844dp-420dpi")
+class ScreenTest {
+    @get:Rule val ui = createEmptyComposeRule()
+    private val app get() = ApplicationProvider.getApplicationContext<TestApp>()
+    private var scenario: ActivityScenario<MainActivity>? = null
+
+    @Before fun quietWork() = WorkManagerTestInitHelper.initializeTestWorkManager(app)
+    @After fun close() { scenario?.close() }
+
+    private fun open(signedIn: Boolean = true, intent: Intent = Intent(app, MainActivity::class.java)) {
+        if (signedIn) runBlocking { app.audible.finish(Audible.SignIn(), "code") }
+        scenario = ActivityScenario.launch(intent)
+        if (signedIn) see("All ${app.wishlist["products"]!!.jsonArray.size}")
+    }
+    private fun shows(text: String) = ui.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+    private fun see(text: String) {
+        repeat(300) { ui.waitForIdle(); if (shows(text)) return; Thread.sleep(10); shadowOf(app.mainLooper).idle() }
+        shot("missing " + text.filter(Char::isLetterOrDigit))
+        throw AssertionError("never showed: $text")
+    }
+    private fun tap(text: String) {
+        val node = ui.onNodeWithText(text, substring = true)
+        if (ui.onAllNodes(hasText(text, substring = true) and hasAnyAncestor(hasScrollAction())).fetchSemanticsNodes().isNotEmpty()) node.performScrollTo()
+        node.performClick()
+        ui.waitForIdle()
+    }
+    private fun top(text: String) = ui.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
+    private fun shot(name: String) {
+        val folder = System.getProperty("shots") ?: return
+        File(folder).mkdirs()
+        File(folder, "$name.png").outputStream().use { ui.onAllNodes(isRoot()).let { all -> if (name == "book") all.filterToOne(hasAnyDescendant(hasText("Open in Audible"))) else all.onLast() }.captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+    private fun change(title: String, vararg changes: Pair<String, JsonElement>) {
+        app.wishlist = JsonObject(recorded + ("products" to JsonArray(recorded["products"]!!.jsonArray.map {
+            if (it.jsonObject["title"]!!.jsonPrimitive.content == title) JsonObject(it.jsonObject + changes) else it
+        })))
+    }
+
+    @Test fun `shows the wishlist with prices, ratings and Plus`() {
+        open()
+        see("$13.49"); see("Read by Nora Vance"); see("Audible 4.5 (1,267)"); see("Goodreads 3.9 (19,346)")
+        shot("list")
+        tap("In Plus 2")
+        see("In Plus until Dec 31")
+        assertFalse(shows("Paper Engines"))
+        shot("plus")
+    }
+
+    @Test fun `sorts, turns around and groups`() {
+        open()
+        tap("Price")
+        see("Price, lowest")
+        tap("Franchise")
+        see("Franchise, most first"); see("Warhammer")
+        assertTrue(top("Warhammer") < top("Lost Banners"))
+        shot("franchise")
+        tap("Franchise")
+        see("Franchise, A to Z")
+    }
+
+    @Test fun `searches`() {
+        open()
+        ui.onNodeWithContentDescription("Search").performTextInput("vance")
+        see("Paper Engines")
+        assertFalse(shows("Deep Stair"))
+        ui.onNodeWithContentDescription("Search").performTextReplacement("zzz")
+        see("No wishlist book matches")
+    }
+
+    @Test fun `a book opens, takes a limit, and links to Audible`() {
+        open()
+        tap("Paper Engines")
+        see("Lowest seen")
+        ui.onNodeWithContentDescription("Price limit, amount").performScrollTo().performTextInput("9.50")
+        tap("Set limit")
+        shot("book")
+        assertEquals(mapOf("B000000001" to 950), app.shelf.value.targets)
+        tap("Open in Audible")
+        scenario!!.onActivity {
+            val intent = generateSequence { shadowOf(it).nextStartedActivity }.first { next -> next.action == Intent.ACTION_VIEW }
+            assertEquals("https://www.audible.com/pd/B000000001", intent.dataString)
+        }
+    }
+
+    @Test fun `alert settings are kept`() {
+        open()
+        ui.onNodeWithContentDescription("Alert settings").performClick()
+        see("Checked twice a day")
+        shot("alerts")
+        ui.onNodeWithContentDescription("Price falls to this or less, amount").performTextReplacement("6")
+        ui.onNodeWithContentDescription("A book joins Plus").performClick()
+        ui.onNodeWithContentDescription("Price drops by at least").performClick()
+        ui.waitForIdle()
+        assertEquals(Rules(priceAtMost = 600, dropPercent = null, joinsPlus = false), app.shelf.value.rules)
+    }
+
+    @Test fun `first run asks to sign in`() {
+        open(signedIn = false)
+        see("Sign in to Audible")
+        shot("welcome")
+    }
+
+    @Test fun `a failed check keeps the list and says so`() {
+        open()
+        app.offline = true
+        tap("Check now")
+        see("offline")
+        see("Paper Engines")
+    }
+
+    private fun work() = runBlocking { TestListenableWorkerBuilder<CheckWorker>(app).build().doWork() }
+    private fun notifications() = shadowOf(app.getSystemService(NotificationManager::class.java)).allNotifications
+        .map { it.extras.getString(Notification.EXTRA_TITLE) + " / " + it.extras.getCharSequence(Notification.EXTRA_TEXT) }
+
+    @Test fun `the background check notifies about a sale, and the tap shows it`() {
+        runBlocking { app.audible.finish(Audible.SignIn(), "code"); app.check() }
+        change("Deep Stair", "price" to buildJsonObject { putJsonObject("lowest_price") { put("base", 4.989999771118164) } })
+        assertEquals(ListenableWorker.Result.success(), work())
+        assertEquals(listOf("Deep Stair / $4.99, was $15.99"), notifications())
+        assertEquals(ListenableWorker.Result.success(), work())
+        assertEquals(1, notifications().size)
+        open(intent = Intent(app, MainActivity::class.java).putExtra(SHOW_NEWS, true))
+        see("$4.99, was $15.99")
+        assertFalse(shows("Paper Engines"))
+        shot("news")
+    }
+
+    @Test fun `the background check tries again when offline`() {
+        runBlocking { app.audible.finish(Audible.SignIn(), "code") }
+        app.offline = true
+        assertEquals(ListenableWorker.Result.retry(), work())
+        assertEquals(emptyList<String>(), notifications())
+    }
+
+    @Test fun `the background check says when signing in is needed`() {
+        assertEquals(ListenableWorker.Result.success(), work())
+        assertEquals(listOf("Sign in to Audible again / Wishlist alerts are paused until you do."), notifications())
+    }
+}

@@ -1,0 +1,1018 @@
+{
+ "products": [
+  {
+   "asin": "B000000001",
+   "title": "Paper Engines",
+   "subtitle": "A Made-Up Subtitle",
+   "authors": [
+    {
+     "asin": null,
+     "name": "Nora Vance"
+    }
+   ],
+   "narrators": [
+    {
+     "asin": null,
+     "name": "Nora Vance"
+    }
+   ],
+   "series": null,
+   "publication_name": null,
+   "publisher_name": "Example Audio",
+   "price": {
+    "credit_price": 1.0,
+    "is_buy_for_free_eligible": null,
+    "is_credit_price_eligible": null,
+    "is_free_eligible": null,
+    "is_ws4v_upsell_eligible": null,
+    "list_price": {
+     "base": 15.75,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "list"
+    },
+    "lowest_price": {
+     "base": 13.489999771118164,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "member"
+    },
+    "ws4v_upsell_price": {
+     "base": 10.5,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "ws4v_upsell"
+    }
+   },
+   "rating": {
+    "num_reviews": 244,
+    "overall_distribution": {
+     "average_rating": 4.463299131807419,
+     "display_average_rating": "4.5",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 822,
+     "num_four_star_ratings": 281,
+     "num_one_star_ratings": 18,
+     "num_ratings": 1267,
+     "num_three_star_ratings": 111,
+     "num_two_star_ratings": 35
+    },
+    "performance_distribution": {
+     "average_rating": 4.264756944444445,
+     "display_average_rating": "4.3",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 713,
+     "num_four_star_ratings": 208,
+     "num_one_star_ratings": 60,
+     "num_ratings": 1152,
+     "num_three_star_ratings": 114,
+     "num_two_star_ratings": 57
+    },
+    "story_distribution": {
+     "average_rating": 4.46875,
+     "display_average_rating": "4.5",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 761,
+     "num_four_star_ratings": 246,
+     "num_one_star_ratings": 22,
+     "num_ratings": 1152,
+     "num_three_star_ratings": 91,
+     "num_two_star_ratings": 32
+    }
+   },
+   "goodreads_ratings": {
+    "count": "19,346 ratings",
+    "rating": "3.9 on",
+    "rating_num": 3.9000000953674316
+   },
+   "customer_rights": {
+    "is_book_qa_eligible": false,
+    "is_consumable": false,
+    "is_consumable_indefinitely": false,
+    "is_consumable_offline": false,
+    "is_consumable_until": null,
+    "is_recap_eligible": false
+   },
+   "is_buyable": true,
+   "product_images": {
+    "500": "https://example.com/covers/1.jpg"
+   },
+   "runtime_length_min": 279,
+   "release_date": "2024-04-02",
+   "added_timestamp": "2025-01-27T12:00:00Z",
+   "merchandising_summary": "<p>A made-up story about salt &amp; glass.</p>",
+   "language": "english"
+  },
+  {
+   "asin": "B000000002",
+   "title": "Deep Stair",
+   "subtitle": "A Made-Up Subtitle",
+   "authors": [
+    {
+     "asin": null,
+     "name": "Petra York"
+    }
+   ],
+   "narrators": [
+    {
+     "asin": null,
+     "name": "Hugo Quill"
+    }
+   ],
+   "series": [
+    {
+     "asin": "B000002S00",
+     "sequence": "1",
+     "title": "The Stairwell Saga",
+     "url": "/pd/B000002S00"
+    }
+   ],
+   "publication_name": "The Stairwell Saga",
+   "publisher_name": "Example Audio",
+   "price": {
+    "credit_price": 1.0,
+    "is_buy_for_free_eligible": null,
+    "is_credit_price_eligible": null,
+    "is_free_eligible": null,
+    "is_ws4v_upsell_eligible": null,
+    "list_price": {
+     "base": 23.450000762939453,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "list"
+    },
+    "lowest_price": {
+     "base": 15.989999771118164,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "member"
+    },
+    "ws4v_upsell_price": {
+     "base": 4.710000038146973,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "ws4v_upsell"
+    }
+   },
+   "rating": {
+    "num_reviews": 1451,
+    "overall_distribution": {
+     "average_rating": 4.69266725094946,
+     "display_average_rating": "4.7",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 5333,
+     "num_four_star_ratings": 1091,
+     "num_one_star_ratings": 41,
+     "num_ratings": 6846,
+     "num_three_star_ratings": 294,
+     "num_two_star_ratings": 87
+    },
+    "performance_distribution": {
+     "average_rating": 4.779918864097363,
+     "display_average_rating": "4.8",
+     "display_stars": 5.0,
+     "num_five_star_ratings": 4899,
+     "num_four_star_ratings": 805,
+     "num_one_star_ratings": 21,
+     "num_ratings": 5916,
+     "num_three_star_ratings": 160,
+     "num_two_star_ratings": 31
+    },
+    "story_distribution": {
+     "average_rating": 4.717957389245857,
+     "display_average_rating": "4.7",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 4699,
+     "num_four_star_ratings": 903,
+     "num_one_star_ratings": 38,
+     "num_ratings": 5914,
+     "num_three_star_ratings": 209,
+     "num_two_star_ratings": 65
+    }
+   },
+   "goodreads_ratings": {
+    "count": "301,680 ratings",
+    "rating": "4.2 on",
+    "rating_num": 4.199999809265137
+   },
+   "customer_rights": {
+    "is_book_qa_eligible": false,
+    "is_consumable": false,
+    "is_consumable_indefinitely": false,
+    "is_consumable_offline": false,
+    "is_consumable_until": null,
+    "is_recap_eligible": false
+   },
+   "is_buyable": true,
+   "product_images": {
+    "500": "https://example.com/covers/2.jpg"
+   },
+   "runtime_length_min": 900,
+   "release_date": "2023-03-07",
+   "added_timestamp": "2025-01-26T12:00:00Z",
+   "merchandising_summary": "<p>A made-up story about salt &amp; glass.</p>",
+   "language": "english"
+  },
+  {
+   "asin": "B000000003",
+   "title": "Ember Crown",
+   "subtitle": "A Made-Up Subtitle",
+   "authors": [
+    {
+     "asin": null,
+     "name": "Lena Vale"
+    }
+   ],
+   "narrators": [
+    {
+     "asin": null,
+     "name": "Omar Marsh"
+    }
+   ],
+   "series": [
+    {
+     "asin": "B000003S00",
+     "sequence": "1",
+     "title": "The Iron Schism: Aftermath",
+     "url": "/pd/B000003S00"
+    }
+   ],
+   "publication_name": "The Iron Schism: Aftermath",
+   "publisher_name": "Black Library",
+   "price": {
+    "credit_price": 1.0,
+    "is_buy_for_free_eligible": null,
+    "is_credit_price_eligible": null,
+    "is_free_eligible": null,
+    "is_ws4v_upsell_eligible": null,
+    "list_price": {
+     "base": 24.3799991607666,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "list"
+    },
+    "lowest_price": {
+     "base": 16.290000915527344,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "member"
+    },
+    "ws4v_upsell_price": {
+     "base": 6.289999961853027,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "ws4v_upsell"
+    }
+   },
+   "rating": {
+    "num_reviews": 120,
+    "overall_distribution": {
+     "average_rating": 4.379022646007152,
+     "display_average_rating": "4.4",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 591,
+     "num_four_star_ratings": 127,
+     "num_one_star_ratings": 62,
+     "num_ratings": 839,
+     "num_three_star_ratings": 31,
+     "num_two_star_ratings": 28
+    },
+    "performance_distribution": {
+     "average_rating": 4.748,
+     "display_average_rating": "4.7",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 659,
+     "num_four_star_ratings": 50,
+     "num_one_star_ratings": 27,
+     "num_ratings": 750,
+     "num_three_star_ratings": 11,
+     "num_two_star_ratings": 3
+    },
+    "story_distribution": {
+     "average_rating": 4.301333333333333,
+     "display_average_rating": "4.3",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 515,
+     "num_four_star_ratings": 107,
+     "num_one_star_ratings": 71,
+     "num_ratings": 750,
+     "num_three_star_ratings": 38,
+     "num_two_star_ratings": 19
+    }
+   },
+   "goodreads_ratings": {
+    "count": "1,150 ratings",
+    "rating": "4.2 on",
+    "rating_num": 4.199999809265137
+   },
+   "customer_rights": {
+    "is_book_qa_eligible": false,
+    "is_consumable": true,
+    "is_consumable_indefinitely": true,
+    "is_consumable_offline": true,
+    "is_consumable_until": null,
+    "is_recap_eligible": false
+   },
+   "is_buyable": true,
+   "product_images": {
+    "500": "https://example.com/covers/3.jpg"
+   },
+   "runtime_length_min": 927,
+   "release_date": "2025-12-05",
+   "added_timestamp": "2025-01-25T12:00:00Z",
+   "merchandising_summary": "<p>A made-up story about salt &amp; glass.</p>",
+   "language": "english"
+  },
+  {
+   "asin": "B000000004",
+   "title": "Lost Banners",
+   "subtitle": "A Made-Up Subtitle",
+   "authors": [
+    {
+     "asin": null,
+     "name": "Ruth Thorn"
+    },
+    {
+     "asin": null,
+     "name": "Silas Zane"
+    },
+    {
+     "asin": null,
+     "name": "Tessa Reyes"
+    }
+   ],
+   "narrators": [
+    {
+     "asin": null,
+     "name": "Viktor West"
+    },
+    {
+     "asin": null,
+     "name": "Wanda Holt"
+    },
+    {
+     "asin": null,
+     "name": "Yusuf Umber"
+    }
+   ],
+   "series": [
+    {
+     "asin": "B000004S00",
+     "sequence": "",
+     "title": "Grey Shields: The Iron Schism",
+     "url": "/pd/B000004S00"
+    },
+    {
+     "asin": "B000004S01",
+     "sequence": "",
+     "title": "The Iron Schism",
+     "url": "/pd/B000004S01"
+    }
+   ],
+   "publication_name": "The Iron Schism",
+   "publisher_name": "Black Library",
+   "price": {
+    "credit_price": 1.0,
+    "is_buy_for_free_eligible": null,
+    "is_credit_price_eligible": null,
+    "is_free_eligible": null,
+    "is_ws4v_upsell_eligible": null,
+    "list_price": {
+     "base": 21.040000915527344,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "list"
+    },
+    "lowest_price": {
+     "base": 12.489999771118164,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "member"
+    },
+    "ws4v_upsell_price": {
+     "base": 4.989999771118164,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "ws4v_upsell"
+    }
+   },
+   "rating": {
+    "num_reviews": 20,
+    "overall_distribution": {
+     "average_rating": 4.777251184834123,
+     "display_average_rating": "4.8",
+     "display_stars": 5.0,
+     "num_five_star_ratings": 175,
+     "num_four_star_ratings": 28,
+     "num_one_star_ratings": 1,
+     "num_ratings": 211,
+     "num_three_star_ratings": 6,
+     "num_two_star_ratings": 1
+    },
+    "performance_distribution": {
+     "average_rating": 4.902857142857143,
+     "display_average_rating": "4.9",
+     "display_stars": 5.0,
+     "num_five_star_ratings": 166,
+     "num_four_star_ratings": 5,
+     "num_one_star_ratings": 2,
+     "num_ratings": 175,
+     "num_three_star_ratings": 2,
+     "num_two_star_ratings": 0
+    },
+    "story_distribution": {
+     "average_rating": 4.765714285714286,
+     "display_average_rating": "4.8",
+     "display_stars": 5.0,
+     "num_five_star_ratings": 143,
+     "num_four_star_ratings": 25,
+     "num_one_star_ratings": 1,
+     "num_ratings": 175,
+     "num_three_star_ratings": 6,
+     "num_two_star_ratings": 0
+    }
+   },
+   "goodreads_ratings": null,
+   "customer_rights": {
+    "is_book_qa_eligible": false,
+    "is_consumable": false,
+    "is_consumable_indefinitely": false,
+    "is_consumable_offline": false,
+    "is_consumable_until": null,
+    "is_recap_eligible": false
+   },
+   "is_buyable": true,
+   "product_images": {
+    "500": "https://example.com/covers/4.jpg"
+   },
+   "runtime_length_min": 713,
+   "release_date": "2021-11-26",
+   "added_timestamp": "2025-01-24T12:00:00Z",
+   "merchandising_summary": "<p>A made-up story about salt &amp; glass.</p>",
+   "language": "english"
+  },
+  {
+   "asin": "B000000005",
+   "title": "Tin Moon",
+   "subtitle": "A Made-Up Subtitle",
+   "authors": [
+    {
+     "asin": null,
+     "name": "Alma Dunn"
+    },
+    {
+     "asin": null,
+     "name": "Bram Stone"
+    }
+   ],
+   "narrators": [
+    {
+     "asin": null,
+     "name": "Cleo York"
+    }
+   ],
+   "series": [
+    {
+     "asin": "B000005S00",
+     "sequence": "1",
+     "title": "Tin Moon",
+     "url": "/pd/B000005S00"
+    }
+   ],
+   "publication_name": "Tin Moon",
+   "publisher_name": "Example Audio",
+   "price": {
+    "credit_price": 1.0,
+    "is_buy_for_free_eligible": null,
+    "is_credit_price_eligible": null,
+    "is_free_eligible": null,
+    "is_ws4v_upsell_eligible": null,
+    "list_price": {
+     "base": 17.020000457763672,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "list"
+    },
+    "lowest_price": {
+     "base": 13.1899995803833,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "member"
+    },
+    "ws4v_upsell_price": {
+     "base": 4.989999771118164,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "ws4v_upsell"
+    }
+   },
+   "rating": {
+    "num_reviews": 111,
+    "overall_distribution": {
+     "average_rating": 4.5395874916833,
+     "display_average_rating": "4.5",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 1047,
+     "num_four_star_ratings": 300,
+     "num_one_star_ratings": 27,
+     "num_ratings": 1503,
+     "num_three_star_ratings": 103,
+     "num_two_star_ratings": 26
+    },
+    "performance_distribution": {
+     "average_rating": 4.787337662337662,
+     "display_average_rating": "4.8",
+     "display_stars": 5.0,
+     "num_five_star_ratings": 1038,
+     "num_four_star_ratings": 142,
+     "num_one_star_ratings": 4,
+     "num_ratings": 1232,
+     "num_three_star_ratings": 40,
+     "num_two_star_ratings": 8
+    },
+    "story_distribution": {
+     "average_rating": 4.559417946645109,
+     "display_average_rating": "4.6",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 855,
+     "num_four_star_ratings": 270,
+     "num_one_star_ratings": 10,
+     "num_ratings": 1237,
+     "num_three_star_ratings": 71,
+     "num_two_star_ratings": 31
+    }
+   },
+   "goodreads_ratings": {
+    "count": "29,250 ratings",
+    "rating": "4.1 on",
+    "rating_num": 4.099999904632568
+   },
+   "customer_rights": {
+    "is_book_qa_eligible": false,
+    "is_consumable": true,
+    "is_consumable_indefinitely": false,
+    "is_consumable_offline": true,
+    "is_consumable_until": "2099-12-31T12:00:00Z",
+    "is_recap_eligible": false
+   },
+   "is_buyable": true,
+   "product_images": {
+    "500": "https://example.com/covers/5.jpg"
+   },
+   "runtime_length_min": 495,
+   "release_date": "2008-06-17",
+   "added_timestamp": "2025-01-23T12:00:00Z",
+   "merchandising_summary": "<p>A made-up story about salt &amp; glass.</p>",
+   "language": "english"
+  },
+  {
+   "asin": "B000000006",
+   "title": "Plain Words",
+   "subtitle": "A Made-Up Subtitle",
+   "authors": [
+    {
+     "asin": null,
+     "name": "Dov Quill"
+    }
+   ],
+   "narrators": [
+    {
+     "asin": null,
+     "name": "Dov Quill"
+    }
+   ],
+   "series": null,
+   "publication_name": null,
+   "publisher_name": "Example Audio",
+   "price": null,
+   "rating": {
+    "num_reviews": 45,
+    "overall_distribution": {
+     "average_rating": 4.644247787610619,
+     "display_average_rating": "4.6",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 414,
+     "num_four_star_ratings": 114,
+     "num_one_star_ratings": 4,
+     "num_ratings": 565,
+     "num_three_star_ratings": 28,
+     "num_two_star_ratings": 5
+    },
+    "performance_distribution": {
+     "average_rating": 4.700623700623701,
+     "display_average_rating": "4.7",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 374,
+     "num_four_star_ratings": 80,
+     "num_one_star_ratings": 3,
+     "num_ratings": 481,
+     "num_three_star_ratings": 20,
+     "num_two_star_ratings": 4
+    },
+    "story_distribution": {
+     "average_rating": 4.618843683083512,
+     "display_average_rating": "4.6",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 337,
+     "num_four_star_ratings": 92,
+     "num_one_star_ratings": 3,
+     "num_ratings": 467,
+     "num_three_star_ratings": 31,
+     "num_two_star_ratings": 4
+    }
+   },
+   "goodreads_ratings": {
+    "count": "1,294 ratings",
+    "rating": "4.1 on",
+    "rating_num": 4.099999904632568
+   },
+   "customer_rights": {
+    "is_book_qa_eligible": false,
+    "is_consumable": false,
+    "is_consumable_indefinitely": false,
+    "is_consumable_offline": false,
+    "is_consumable_until": null,
+    "is_recap_eligible": false
+   },
+   "is_buyable": false,
+   "product_images": {
+    "500": "https://example.com/covers/6.jpg"
+   },
+   "runtime_length_min": 346,
+   "release_date": "2017-03-21",
+   "added_timestamp": "2025-01-22T12:00:00Z",
+   "merchandising_summary": "<p>A made-up story about salt &amp; glass.</p>",
+   "language": "english"
+  },
+  {
+   "asin": "B000000007",
+   "title": "Nine Hundred Suns",
+   "subtitle": "A Made-Up Subtitle",
+   "authors": [
+    {
+     "asin": null,
+     "name": "Edda Vale"
+    }
+   ],
+   "narrators": [
+    {
+     "asin": null,
+     "name": "Yusuf Umber"
+    }
+   ],
+   "series": [
+    {
+     "asin": "B000007S00",
+     "sequence": "12",
+     "title": "The Iron Schism",
+     "url": "/pd/B000007S00"
+    }
+   ],
+   "publication_name": "The Iron Schism",
+   "publisher_name": "Black Library",
+   "price": {
+    "credit_price": 1.0,
+    "is_buy_for_free_eligible": null,
+    "is_credit_price_eligible": null,
+    "is_free_eligible": null,
+    "is_ws4v_upsell_eligible": null,
+    "list_price": {
+     "base": 24.690000534057617,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "list"
+    },
+    "lowest_price": {
+     "base": 12.59000015258789,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "member"
+    },
+    "ws4v_upsell_price": {
+     "base": 5.599999904632568,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "ws4v_upsell"
+    }
+   },
+   "rating": {
+    "num_reviews": 298,
+    "overall_distribution": {
+     "average_rating": 4.679633355689694,
+     "display_average_rating": "4.7",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 3419,
+     "num_four_star_ratings": 782,
+     "num_one_star_ratings": 29,
+     "num_ratings": 4473,
+     "num_three_star_ratings": 194,
+     "num_two_star_ratings": 49
+    },
+    "performance_distribution": {
+     "average_rating": 4.4377737696469985,
+     "display_average_rating": "4.4",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 2628,
+     "num_four_star_ratings": 671,
+     "num_one_star_ratings": 117,
+     "num_ratings": 3881,
+     "num_three_star_ratings": 352,
+     "num_two_star_ratings": 113
+    },
+    "story_distribution": {
+     "average_rating": 4.745478036175711,
+     "display_average_rating": "4.7",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 3123,
+     "num_four_star_ratings": 560,
+     "num_one_star_ratings": 9,
+     "num_ratings": 3870,
+     "num_three_star_ratings": 145,
+     "num_two_star_ratings": 33
+    }
+   },
+   "goodreads_ratings": {
+    "count": "11,471 ratings",
+    "rating": "4.3 on",
+    "rating_num": 4.300000190734863
+   },
+   "customer_rights": {
+    "is_book_qa_eligible": false,
+    "is_consumable": false,
+    "is_consumable_indefinitely": false,
+    "is_consumable_offline": false,
+    "is_consumable_until": null,
+    "is_recap_eligible": false
+   },
+   "is_buyable": true,
+   "product_images": {
+    "500": "https://example.com/covers/7.jpg"
+   },
+   "runtime_length_min": 989,
+   "release_date": "2017-10-02",
+   "added_timestamp": "2025-01-21T12:00:00Z",
+   "merchandising_summary": "<p>A made-up story about salt &amp; glass.</p>",
+   "language": "english"
+  },
+  {
+   "asin": "B000000008",
+   "title": "Saltglass",
+   "subtitle": "A Made-Up Subtitle",
+   "authors": [
+    {
+     "asin": null,
+     "name": "Finn Marsh"
+    }
+   ],
+   "narrators": [
+    {
+     "asin": null,
+     "name": "Greta Thorn"
+    },
+    {
+     "asin": null,
+     "name": "Hal Zane"
+    },
+    {
+     "asin": null,
+     "name": "Iris Reyes"
+    },
+    {
+     "asin": null,
+     "name": "Jonas West"
+    },
+    {
+     "asin": null,
+     "name": "Kaya Holt"
+    },
+    {
+     "asin": null,
+     "name": "Leif Umber"
+    },
+    {
+     "asin": null,
+     "name": "Carla Dunn"
+    },
+    {
+     "asin": null,
+     "name": "Ivo Stone"
+    },
+    {
+     "asin": null,
+     "name": "Petra York"
+    },
+    {
+     "asin": null,
+     "name": "Hugo Quill"
+    },
+    {
+     "asin": null,
+     "name": "Lena Vale"
+    },
+    {
+     "asin": null,
+     "name": "Omar Marsh"
+    }
+   ],
+   "series": [
+    {
+     "asin": "B000008S00",
+     "sequence": "12",
+     "title": "The Saltglass Sequence",
+     "url": "/pd/B000008S00"
+    },
+    {
+     "asin": "B000008S01",
+     "sequence": "1",
+     "title": "Saltglass",
+     "url": "/pd/B000008S01"
+    }
+   ],
+   "publication_name": "Saltglass",
+   "publisher_name": "Example Audio",
+   "price": {
+    "credit_price": 1.0,
+    "is_buy_for_free_eligible": null,
+    "is_credit_price_eligible": null,
+    "is_free_eligible": null,
+    "is_ws4v_upsell_eligible": null,
+    "list_price": {
+     "base": 33.7400016784668,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "list"
+    },
+    "lowest_price": {
+     "base": 22.489999771118164,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "member"
+    },
+    "ws4v_upsell_price": {
+     "base": 22.5,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "ws4v_upsell"
+    }
+   },
+   "rating": {
+    "num_reviews": 9109,
+    "overall_distribution": {
+     "average_rating": 4.673574682631162,
+     "display_average_rating": "4.7",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 98050,
+     "num_four_star_ratings": 21049,
+     "num_one_star_ratings": 1105,
+     "num_ratings": 127533,
+     "num_three_star_ratings": 5826,
+     "num_two_star_ratings": 1503
+    },
+    "performance_distribution": {
+     "average_rating": 4.578491154193213,
+     "display_average_rating": "4.6",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 79306,
+     "num_four_star_ratings": 19584,
+     "num_one_star_ratings": 1482,
+     "num_ratings": 109713,
+     "num_three_star_ratings": 7290,
+     "num_two_star_ratings": 2051
+    },
+    "story_distribution": {
+     "average_rating": 4.724572095908909,
+     "display_average_rating": "4.7",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 88488,
+     "num_four_star_ratings": 14821,
+     "num_one_star_ratings": 787,
+     "num_ratings": 109604,
+     "num_three_star_ratings": 4305,
+     "num_two_star_ratings": 1203
+    }
+   },
+   "goodreads_ratings": {
+    "count": "1,744,839 ratings",
+    "rating": "4.3 on",
+    "rating_num": 4.300000190734863
+   },
+   "customer_rights": {
+    "is_book_qa_eligible": false,
+    "is_consumable": false,
+    "is_consumable_indefinitely": false,
+    "is_consumable_offline": false,
+    "is_consumable_until": null,
+    "is_recap_eligible": false
+   },
+   "is_buyable": true,
+   "product_images": {
+    "500": "https://example.com/covers/8.jpg"
+   },
+   "runtime_length_min": 1262,
+   "release_date": "2007-05-29",
+   "added_timestamp": "2025-01-20T12:00:00Z",
+   "merchandising_summary": "<p>A made-up story about salt &amp; glass.</p>",
+   "language": "english"
+  },
+  {
+   "asin": "B000000009",
+   "title": "The Curious Mind",
+   "subtitle": null,
+   "authors": [
+    {
+     "asin": null,
+     "name": "The Great Courses"
+    }
+   ],
+   "narrators": [
+    {
+     "asin": null,
+     "name": "Ruth Thorn"
+    }
+   ],
+   "series": null,
+   "publication_name": null,
+   "publisher_name": "The Great Courses",
+   "price": {
+    "credit_price": 1.0,
+    "is_buy_for_free_eligible": null,
+    "is_credit_price_eligible": null,
+    "is_free_eligible": null,
+    "is_ws4v_upsell_eligible": null,
+    "list_price": {
+     "base": 21.399999618530273,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "list"
+    },
+    "lowest_price": {
+     "base": 14.979999542236328,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "member"
+    },
+    "ws4v_upsell_price": {
+     "base": 4.989999771118164,
+     "currency_code": "USD",
+     "merchant_id": "A2ZO8JX97D5MN9",
+     "type": "ws4v_upsell"
+    }
+   },
+   "rating": {
+    "num_reviews": 81,
+    "overall_distribution": {
+     "average_rating": 4.743609022556391,
+     "display_average_rating": "4.7",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 1070,
+     "num_four_star_ratings": 200,
+     "num_one_star_ratings": 6,
+     "num_ratings": 1330,
+     "num_three_star_ratings": 45,
+     "num_two_star_ratings": 9
+    },
+    "performance_distribution": {
+     "average_rating": 4.798283261802575,
+     "display_average_rating": "4.8",
+     "display_stars": 5.0,
+     "num_five_star_ratings": 980,
+     "num_four_star_ratings": 148,
+     "num_one_star_ratings": 5,
+     "num_ratings": 1165,
+     "num_three_star_ratings": 29,
+     "num_two_star_ratings": 3
+    },
+    "story_distribution": {
+     "average_rating": 4.717145343777197,
+     "display_average_rating": "4.7",
+     "display_stars": 4.5,
+     "num_five_star_ratings": 907,
+     "num_four_star_ratings": 183,
+     "num_one_star_ratings": 8,
+     "num_ratings": 1149,
+     "num_three_star_ratings": 43,
+     "num_two_star_ratings": 8
+    }
+   },
+   "goodreads_ratings": null,
+   "customer_rights": {
+    "is_book_qa_eligible": false,
+    "is_consumable": true,
+    "is_consumable_indefinitely": false,
+    "is_consumable_offline": true,
+    "is_consumable_until": "2026-12-31T12:00:00Z",
+    "is_recap_eligible": false
+   },
+   "is_buyable": true,
+   "product_images": {
+    "500": "https://example.com/covers/9.jpg"
+   },
+   "runtime_length_min": 743,
+   "release_date": "2018-05-25",
+   "added_timestamp": "2025-01-19T12:00:00Z",
+   "merchandising_summary": "<p>A made-up story about salt &amp; glass.</p>",
+   "language": "english"
+  }
+ ],
+ "total_results": 9
+}
