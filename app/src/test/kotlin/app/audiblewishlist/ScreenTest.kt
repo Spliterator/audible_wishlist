@@ -30,12 +30,16 @@ import org.robolectric.shadows.ShadowDialog
 class TestApp : App() {
     var wishlist = recorded
     var offline = false
+    var bill: Double? = 14.95
     val web = Web {
         if (offline) throw IOException("offline")
         when (it.url.encodedPath) {
             "/auth/register" -> Answer(body = REGISTERED)
             "/auth/token" -> Answer(400)
             "/1.0/wishlist" -> Answer(body = wishlist.toString())
+            "/1.0/customer/information" -> bill?.let { sum ->
+                Answer(body = """{"customer_details":{"subscription":{"subscription_details":[{"status":"Active","next_bill_amount":{"currency_value":$sum}}]}}}""")
+            } ?: Answer(500)
             else -> Answer(404)
         }
     }
@@ -95,6 +99,37 @@ class ScreenTest {
         see("In Plus until Dec 31")
         assertFalse(shows("Paper Engines"))
         shot("plus")
+    }
+
+    @Test fun `Under a credit follows the plan, and my own price replaces it`() {
+        open()
+        tap("Under a credit 4")
+        see("at $14.95 a credit"); see("Paper Engines")
+        assertFalse(shows("The Curious Mind"))  // $14.98
+        shot("credit")
+        ui.onNodeWithContentDescription("Settings").performClick()
+        see("A credit costs $14.95 on your Audible plan")
+        ui.onNodeWithContentDescription("Use my own credit price").performScrollTo().performClick()
+        ui.onNodeWithContentDescription("Use my own credit price, amount").performTextReplacement("12.50")
+        shot("settings credit")
+        ui.onNodeWithContentDescription("Back").performClick()
+        see("Under a credit 1"); see("Lost Banners")
+        assertFalse(shows("Paper Engines"))
+        app.shelf.update { it.copy(ownCredit = null) }
+        see("Under a credit 4")
+    }
+
+    @Test fun `without an answer about the plan, the wishlist still loads and the last credit price stays`() {
+        app.bill = null
+        open()
+        see("Under a credit 4")
+        assertNull(app.shelf.value.planCredit)
+        app.bill = 149.5
+        runBlocking { app.check() }
+        assertEquals(1246, app.shelf.value.planCredit)
+        app.bill = null
+        runBlocking { app.check() }
+        assertEquals(1246, app.shelf.value.planCredit)
     }
 
     @Test fun `Sale shows only what is cheaper than the usual member price`() {
@@ -203,7 +238,7 @@ class ScreenTest {
         runBlocking { app.audible.finish(Audible.SignIn(), "code"); app.check() }
         change("Deep Stair", "price" to buildJsonObject { putJsonObject("lowest_price") { put("base", 4.989999771118164) } })
         assertEquals(ListenableWorker.Result.success(), work())
-        assertEquals(listOf("Deep Stair / $4.99, was $15.99"), notifications())
+        assertEquals(listOf("Deep Stair / $4.99, was $15.99, now less than a credit"), notifications())
         assertEquals(ListenableWorker.Result.success(), work())
         assertEquals(1, notifications().size)
         open(intent = Intent(app, MainActivity::class.java).putExtra(SHOW_NEWS, true))

@@ -17,7 +17,7 @@ class AlertsTest {
     }
 
     @Test fun `a price that reaches the limit is told once`() {
-        val before = shelf(rules = Rules(priceAtMost = 800, dropPercent = null))
+        val before = shelf(rules = Rules(belowCredit = false, priceAtMost = 800, dropPercent = null))
         assertEquals(emptyList<String>(), news(before, book(801)))
         val (after, alerts) = before.next(book(800))
         assertEquals(listOf("$8.00, was $15.00"), alerts.map { it.text })
@@ -25,7 +25,7 @@ class AlertsTest {
     }
 
     @Test fun `a big drop counts above the limit too`() {
-        val before = shelf(book(3000), Rules(priceAtMost = null, dropPercent = 30))
+        val before = shelf(book(3000), Rules(belowCredit = false, priceAtMost = null, dropPercent = 30))
         assertEquals(emptyList<String>(), news(before, book(2101)))
         assertEquals(listOf("$21.00, was $30.00"), news(before, book(2100)))
     }
@@ -36,9 +36,28 @@ class AlertsTest {
         assertEquals(emptyList<String>(), news(shelf(rules = rules, targets = mapOf("a" to 500)), book(700)))
     }
 
+    @Test fun `a price that falls below a credit is told once`() {
+        val before = shelf(book(1600), Rules(priceAtMost = null, dropPercent = null))
+        assertEquals(emptyList<String>(), news(before, book(1495)))
+        val (after, alerts) = before.next(book(1494))
+        assertEquals(listOf("$14.94, was $16.00, now less than a credit"), alerts.map { it.text })
+        assertEquals(emptyList<String>(), news(after, book(1300)))
+        assertEquals(emptyList<String>(), news(before.copy(rules = before.rules.copy(belowCredit = false)), book(1494)))
+        assertEquals(emptyList<String>(), news(before.copy(targets = mapOf("a" to 1000)), book(1494)))
+    }
+
+    @Test fun `my own credit price comes first, then the plan's, then the usual one`() {
+        fun under(shelf: Shelf, price: Int?) = shelf.underCredit(book(price))
+        assertTrue(under(Shelf(), 1494)); assertFalse(under(Shelf(), 1495))
+        assertTrue(under(Shelf(planCredit = 1246), 1245)); assertFalse(under(Shelf(planCredit = 1246), 1246))
+        assertTrue(under(Shelf(planCredit = 1495, ownCredit = 1000), 999)); assertFalse(under(Shelf(planCredit = 1495, ownCredit = 1000), 1000))
+        assertFalse(under(Shelf(), null))
+        assertFalse(Shelf().underCredit(book(100, owned = true)))
+    }
+
     @Test fun `a sale after a gap without a price still counts`() {
         val gone = shelf().next(book(price = null, buyable = false)).first
-        assertEquals(listOf("$5.00, was $15.00. Can be bought again"), news(gone, book(500)))
+        assertEquals(listOf("$5.00, was $15.00, now less than a credit. Can be bought again"), news(gone, book(500)))
     }
 
     @Test fun `joining Plus`() {

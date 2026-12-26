@@ -16,15 +16,17 @@ The books and covers in these pictures are made up.
 - **Sort** by date added, price, Audible rating, Goodreads rating or length. **Group** by franchise, narrator or author.
   Tap the current one again to turn it around.
 - **Search** titles, authors, narrators and series.
+- **Under a credit** shows only the books that cost less than one of your credits. The app works out that price from your Audible
+  plan, and you can type your own.
 - **Sale** shows only the books that are cheaper than the usual member price.
 - **See** what's in Plus, when it leaves, what you own and what isn't for sale.
-- **Alerts**, checked twice a day: a price limit for all books or for one, a big price drop, a book joining or leaving Plus,
+- **Alerts**, checked twice a day: a price below a credit, a price limit for all books or for one, a big price drop, a book joining or leaving Plus,
   a book that can be bought again. **Changed** lists the last two weeks of them.
 - **Ratings** as stars (orange for Audible, green for Goodreads) or as numbers.
 
-Alerts and ratings are set behind the button beside the search box.
+Alerts, ratings and the credit price are set behind the button beside the search box.
 
-It only reads the wishlist. Add and remove books in Audible. Works with audible.com (US) accounts.
+It only reads the wishlist and your plan's price. Add and remove books in Audible. Works with audible.com (US) accounts.
 
 ## Setting it up
 

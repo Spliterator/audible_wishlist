@@ -9,6 +9,14 @@ push, and add the APK to a GitHub release. Build it on the same PC every time: o
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-26
+
+### Added
+
+- "Under a credit" shows only the books that cost less than one of your credits. A book's own page says how much a credit saves or costs.
+- An alert when a book's price falls below a credit. It's on by default, and a book's own price limit replaces it.
+- The credit price comes from your Audible plan, or is $14.95 when that can't be told. You can type your own in the settings.
+
 ## [0.3.0] - 2026-12-26
 
 ### Added

@@ -5,7 +5,7 @@ enum class Sort(val label: String, val grouped: Boolean = false) {
     Franchise("Franchise", true), Narrator("Narrator", true), Author("Author", true), Length("Length"),
 }
 
-enum class Show { All, Sale, Plus, News }
+enum class Show { All, Credit, Sale, Plus, News }
 
 /** `name` is null in a plain list. */
 data class Group(val name: String?, val books: List<Book>)

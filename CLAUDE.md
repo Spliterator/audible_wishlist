@@ -8,6 +8,8 @@ Facts checked against the live service on 2026-12-26:
   `Authorization: Bearer` gives a 400.
 - **Goodreads:** Audible sends the ratings itself with response group `goodreads_ratings`. Some books have none. No scraping needed.
 - **Price:** `price.lowest_price` is the member's cash price, `list_price` the full one. Neither is there when a book isn't for sale.
+- **Credit price:** `GET /1.0/customer/information?response_groups=subscription_details_premium` has `next_bill_amount` but no number of
+  credits, so `PLANS` in `Audible.kt` maps the bill to credits. Extra-credit bundles aren't in it. Every book had `credit_price` 1.
 - **Sales:** nothing in the reply marks one (`type` is always `member`, badges are null). 103 of 105 books were 10 to 50% below list,
   never under half, so `onSale` in `Alerts.kt` counts less than half, or a recent drop.
 - **Plus:** `customer_rights.is_consumable` without `is_consumable_indefinitely`. `is_consumable_until` is the last day, 2099 means no end.

@@ -67,9 +67,20 @@ fun SettingsScreen(model: AppModel, shelf: Shelf) = Column(Modifier.fillMaxSize(
             Text("★ Audible", color = Look.audible, style = Look.small)
             Text("★ Goodreads", color = Look.goodreads, style = Look.small)
         }
+        Text("Credits", style = Look.title)
+        Text(
+            if (shelf.planCredit != null) "A credit costs ${money(shelf.planCredit)} on your Audible plan."
+            else "Your Audible plan doesn't say what a credit costs, so this assumes ${money(USUAL_CREDIT)}, the usual monthly plan.",
+            style = Look.body, color = Look.muted,
+        )
+        NumberRule("Use my own credit price", "$", "", shelf.ownCredit?.let { it / 100.0 }, (shelf.planCredit ?: USUAL_CREDIT) / 100.0) { value ->
+            model.setOwnCredit(value?.let { Math.round(it * 100).toInt() })
+        }
+        Spacer(Modifier.height(16.dp))
         Text("Alerts", style = Look.title)
         Text("Checked twice a day. Tap a book to give it its own price limit.", style = Look.body, color = Look.muted)
         Spacer(Modifier.height(8.dp))
+        Rule("Price falls below a credit (${money(shelf.credit)})", rules.belowCredit) { model.setRules(rules.copy(belowCredit = it)) }
         NumberRule("Price falls to this or less", "$", "", rules.priceAtMost?.let { it / 100.0 }, 8.0) { value ->
             model.setRules(rules.copy(priceAtMost = value?.let { Math.round(it * 100).toInt() }))
         }
@@ -137,6 +148,9 @@ fun BookSheet(book: Book, shelf: Shelf, model: AppModel, openBook: (String) -> U
             else Fact(score.site, "%.1f (%,d)".format(score.value, score.count))
         }
         Fact("Price", book.price?.let { price -> money(price) + (book.listPrice?.takeIf { it > price }?.let { ", list price ${money(it)}" } ?: "") })
+        if (book.price != null && !book.owned && book.price != shelf.credit) Fact(
+            "Credit", if (book.price < shelf.credit) "${money(shelf.credit - book.price)} more than the price" else "Saves ${money(book.price - shelf.credit)}",
+        )
         Fact("Lowest seen", shelf.prices[book.asin]?.minByOrNull { it.price }?.let { "${money(it.price)} on ${shortDate(LocalDate.parse(it.date))}" })
         book.summary?.let(::plainText)?.let { Text(it, style = Look.body, color = Look.muted) }
         if (!book.owned) {

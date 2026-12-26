@@ -56,6 +56,25 @@ class AudibleTest {
         assertEquals(emptyList<Book>(), runBlocking { audible.wishlist() })
     }
 
+    @Test fun `a credit's price comes from what the active plan bills`() {
+        signIn()
+        fun credit(vararg plans: Pair<String, Double>) = plans.joinToString { (status, bill) -> """{"status":"$status","next_bill_amount":{"currency_code":"USD","currency_value":$bill}}""" }.let { list ->
+            web.answer = { Answer(body = """{"customer_details":{"subscription":{"subscription_details":[$list]}}}""") }
+            runBlocking { audible.creditPrice() }
+        }
+        assertEquals(1495, credit("Active" to 14.95))
+        assertEquals(1148, credit("Active" to 22.95))
+        assertEquals(1246, credit("Active" to 149.5))
+        assertEquals(956, credit("Active" to 229.5))
+        assertNull("Plus alone has no credits", credit("Active" to 7.95))
+        assertEquals(1495, credit("Cancelled" to 229.5, "Active" to 14.95))
+        assertNull(credit())
+        web.answer = { Answer(body = """{"customer_details":{}}""") }
+        assertNull(runBlocking { audible.creditPrice() })
+        web.answer = { Answer(500) }
+        fails { audible.creditPrice() }
+    }
+
     @Test fun `gets a new token when the old one runs out, and keeps it`() {
         signIn()
         now += 3_600_000

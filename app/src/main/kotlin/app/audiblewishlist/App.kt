@@ -2,6 +2,7 @@ package app.audiblewishlist
 
 import android.app.Application
 import java.io.File
+import java.io.IOException
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.sync.Mutex
@@ -17,8 +18,10 @@ open class App : Application() {
     /** Reads the wishlist again and returns what's worth telling. */
     suspend fun check(): List<Alert> = checking.withLock {
         val fresh = audible.wishlist()
+        // The wishlist matters more, so without an answer the last known credit price stays.
+        val credit = try { audible.creditPrice() } catch (error: IOException) { shelf.value.planCredit }
         var alerts = emptyList<Alert>()
-        shelf.update { old -> old.take(fresh, LocalDate.now(), System.currentTimeMillis()).also { alerts = it.second }.first }
+        shelf.update { old -> old.copy(planCredit = credit).take(fresh, LocalDate.now(), System.currentTimeMillis()).also { alerts = it.second }.first }
         alerts
     }
 }

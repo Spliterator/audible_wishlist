@@ -85,6 +85,7 @@ class AppModel(application: Application) : AndroidViewModel(application) {
     /** Tapping the current sort turns it around. */
     fun sortBy(sort: Sort) { app.shelf.update { it.copy(sort = sort, flipped = it.sort == sort && !it.flipped) } }
     fun showStars(stars: Boolean) { app.shelf.update { it.copy(stars = stars) } }
+    fun setOwnCredit(price: Int?) { app.shelf.update { it.copy(ownCredit = price) } }
     fun setRules(rules: Rules) { app.shelf.update { it.copy(rules = rules) } }
     fun setTarget(asin: String, price: Int?) {
         app.shelf.update { it.copy(targets = if (price == null) it.targets - asin else it.targets + (asin to price)) }

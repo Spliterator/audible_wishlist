@@ -7,6 +7,7 @@ import kotlinx.serialization.Serializable
 /** When to notify. A null number means that rule is off. */
 @Serializable
 data class Rules(
+    val belowCredit: Boolean = true,
     val priceAtMost: Int? = 800,
     val dropPercent: Int? = 30,
     val joinsPlus: Boolean = true,
@@ -23,6 +24,9 @@ data class PricePoint(val date: String, val price: Int)
 const val LEAVING_DAYS = 14L
 const val NEWS_DAYS = 14L
 const val SALE_DAYS = 30L
+
+/** What a credit costs on the most common plan, one credit a month. */
+const val USUAL_CREDIT = 1495
 
 /** Everything the app remembers, apart from the sign-in. */
 @Serializable
@@ -41,7 +45,16 @@ data class Shelf(
     val flipped: Boolean = false,
     /** Ratings as stars, or else as numbers. */
     val stars: Boolean = true,
-)
+    /** What a credit costs, going by the Audible plan. Null when that can't be told. */
+    val planCredit: Int? = null,
+    /** What a credit costs, as typed in the settings. It replaces the plan's. */
+    val ownCredit: Int? = null,
+) {
+    val credit: Int get() = ownCredit ?: planCredit ?: USUAL_CREDIT
+}
+
+/** Cheaper to buy with money than with a credit. Every book costs one credit. */
+fun Shelf.underCredit(book: Book): Boolean = !book.owned && book.price != null && book.price < credit
 
 fun Book.leavesSoon(today: LocalDate): Boolean =
     plusUntil?.let { ChronoUnit.DAYS.between(today, LocalDate.parse(it)) in 0..LEAVING_DAYS } == true
@@ -92,8 +105,10 @@ fun Shelf.take(fresh: List<Book>, today: LocalDate, now: Long): Pair<Shelf, List
 private fun Shelf.priceNews(book: Book, was: Int): String? {
     val price = book.price ?: return null
     if (price >= was) return null
-    val limit = targets[book.asin] ?: rules.priceAtMost
+    val own = targets[book.asin]
+    val limit = own ?: rules.priceAtMost
     val reached = limit != null && price <= limit && was > limit
     val dropped = rules.dropPercent != null && (was - price) * 100L >= was * rules.dropPercent.toLong()
-    return if (reached || dropped) "${money(price)}, was ${money(was)}" else null
+    val belowCredit = own == null && rules.belowCredit && price < credit && was >= credit
+    return if (reached || dropped || belowCredit) "${money(price)}, was ${money(was)}" + (if (belowCredit) ", now less than a credit" else "") else null
 }

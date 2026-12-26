@@ -55,7 +55,7 @@ private fun Welcome(model: AppModel) = Column(Modifier.fillMaxSize().padding(24.
     Text("Your Audible wishlist, sorted your way", style = Look.big)
     Spacer(Modifier.height(12.dp))
     Text(
-        "Sign in on Amazon's own page. This app doesn't read or keep your password, and it only reads your wishlist. " +
+        "Sign in on Amazon's own page. This app doesn't read or keep your password, and it only reads your wishlist and your plan's price. " +
             "Amazon will list it as one more \"Audible for iPhone\" among your devices.",
         style = Look.body, color = Look.muted,
     )
@@ -75,9 +75,9 @@ private fun ListScreen(model: AppModel, shelf: Shelf) {
     val today = LocalDate.now()
     val news = remember(shelf.news) { shelf.news.associateBy { it.asin } }
     val sales = remember(shelf.books, shelf.prices, today) { shelf.books.filter { shelf.onSale(it, today) }.map { it.asin }.toSet() }
-    val groups = remember(shelf.books, shelf.sort, shelf.flipped, model.query, model.show, news, sales) {
+    val groups = remember(shelf.books, shelf.sort, shelf.flipped, shelf.credit, model.query, model.show, news, sales) {
         val books = shelf.books.filter {
-            when (model.show) { Show.All -> true; Show.Sale -> it.asin in sales; Show.Plus -> it.plus; Show.News -> it.asin in news }
+            when (model.show) { Show.All -> true; Show.Credit -> shelf.underCredit(it); Show.Sale -> it.asin in sales; Show.Plus -> it.plus; Show.News -> it.asin in news }
         }
         arrange(books, shelf.sort, shelf.flipped, model.query)
     }
@@ -98,6 +98,7 @@ private fun ListScreen(model: AppModel, shelf: Shelf) {
         }
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
             Choice("All ${shelf.books.size}", model.show == Show.All) { model.show = Show.All }
+            Choice("Under a credit ${shelf.books.count(shelf::underCredit)}", model.show == Show.Credit) { model.show = Show.Credit }
             Choice("Sale ${sales.size}", model.show == Show.Sale) { model.show = Show.Sale }
             Choice("In Plus ${shelf.books.count { it.plus }}", model.show == Show.Plus) { model.show = Show.Plus }
             Choice("Changed ${shelf.books.count { it.asin in news }}", model.show == Show.News) { model.show = Show.News }
@@ -112,6 +113,10 @@ private fun ListScreen(model: AppModel, shelf: Shelf) {
             Text(if (model.busy) "Checking Audible" else checked(shelf.checkedAt), style = Look.tiny, color = Look.muted)
             LinkButton("Check now", enabled = !model.busy && model.signedIn, onClick = model::refresh)
         }
+        if (model.show == Show.Credit) Text(
+            "Cheaper to buy than to use a credit, at ${money(shelf.credit)} a credit. Settings can change that price.",
+            Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp), Look.muted, style = Look.small,
+        )
         if (model.show == Show.Sale) Text(
             "More than half off the list price, or down 10% or more in the last $SALE_DAYS days. The usual member discount doesn't count.",
             Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp), Look.muted, style = Look.small,
@@ -143,6 +148,7 @@ private fun ListScreen(model: AppModel, shelf: Shelf) {
 
 private fun nothing(model: AppModel) = when {
     model.query.isNotBlank() -> "No wishlist book matches \"${model.query.trim()}\"."
+    model.show == Show.Credit -> "Every book here costs at least as much as a credit."
     model.show == Show.Sale -> "Nothing on your wishlist is on sale right now."
     model.show == Show.Plus -> "None of your wishlist is in Plus right now."
     model.show == Show.News -> "Nothing changed in the last $NEWS_DAYS days."

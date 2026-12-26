@@ -5,6 +5,7 @@ import java.io.IOException
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -28,7 +29,10 @@ private const val MARKETPLACE = "AF2M0KC94RCEA"  // audible.com
 private const val PAGE = 50
 private const val PARTS = "contributors,customer_rights,goodreads_ratings,media,price,product_attrs,product_desc,product_extended_attrs,rating,series"
 
-/** The part of Audible this app uses. It only reads the wishlist and never changes it. */
+/** What each plan bills, and how many credits that buys (audible.com, 2026). Audible's reply doesn't count the credits. */
+private val PLANS = mapOf(1495 to 1, 2295 to 2, 14950 to 12, 22950 to 24)
+
+/** The part of Audible this app uses. It only reads the wishlist and the plan's price, and never changes anything. */
 class Audible(private val http: OkHttpClient, folder: File, private val clock: () -> Long = System::currentTimeMillis) {
     private val login = Saved(File(folder, "login.json"), Login.serializer(), Login())
     private val refreshing = Mutex()
@@ -134,6 +138,18 @@ class Audible(private val http: OkHttpClient, folder: File, private val clock: (
         }
         if (books.size < total) throw IOException("Audible sent only ${books.size} of $total books")
         return books.values.toList()
+    }
+
+    /** What one credit costs on this account's plan, in cents. Null without a plan whose credits are known, such as during an offer. */
+    suspend fun creditPrice(): Int? {
+        val url = "https://api.audible.com/1.0/customer/information?response_groups=subscription_details_premium"
+        val reply = authorized(Request.Builder().url(url))
+        if (reply.code != 200) throw IOException("Audible answered with an error (${reply.code})")
+        val plans = reply.json()["customer_details"].at("subscription").at("subscription_details") as? JsonArray
+        return plans.orEmpty().filter { it.at("status").string() == "Active" }.firstNotNullOfOrNull { plan ->
+            val bill = plan.at("next_bill_amount").at("currency_value").string()?.toDoubleOrNull()?.let { (it * 100).roundToInt() }
+            PLANS[bill]?.let { credits -> (bill!!.toDouble() / credits).roundToInt() }
+        }
     }
 
     private suspend fun authorized(request: Request.Builder): Reply {
