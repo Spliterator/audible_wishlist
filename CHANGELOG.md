@@ -9,6 +9,12 @@ push, and add the APK to a GitHub release. Build it on the same PC every time: o
 
 ## [Unreleased]
 
+## [0.4.1] - 2027-01-01
+
+### Changed
+
+- New icon, headphones around a heart, so it no longer looks like the Audiobook Notes icon.
+
 ## [0.4.0] - 2026-12-26
 
 ### Added
