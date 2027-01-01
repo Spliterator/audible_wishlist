@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -41,13 +42,16 @@ fun Wishlist(model: AppModel, openBook: (String) -> Unit, askToNotify: () -> Uni
         Box(Modifier.safeDrawingPadding()) {
             when {
                 model.page == Page.SignIn -> SignInScreen(model)
+                model.page == Page.Discover -> DiscoverScreen(model, shelf)
                 model.page == Page.Settings -> SettingsScreen(model, shelf)
                 !model.signedIn && shelf.books.isEmpty() -> Welcome(model)
                 else -> ListScreen(model, shelf)
             }
         }
     }
-    shelf.books.find { it.asin == model.opened }?.let { BookSheet(it, shelf, model, openBook) }
+    val view = LocalView.current
+    SideEffect { view.keepScreenOn = model.samples.now != null }  // The app stops a sample when the screen goes off.
+    model.opened?.let(model::find)?.let { BookSheet(it, shelf, model, openBook) }
 }
 
 @Composable
@@ -55,7 +59,8 @@ private fun Welcome(model: AppModel) = Column(Modifier.fillMaxSize().padding(24.
     Text("Your Audible wishlist, sorted your way", style = Look.big)
     Spacer(Modifier.height(12.dp))
     Text(
-        "Sign in on Amazon's own page. This app doesn't read or keep your password, and it only reads your wishlist and your plan's price. " +
+        "Sign in on Amazon's own page. This app doesn't read or keep your password, and it only reads your wishlist, your library and your plan's price. " +
+            "It changes your wishlist only when you add a book here or follow a series. " +
             "Amazon will list it as one more \"Audible for iPhone\" among your devices.",
         style = Look.body, color = Look.muted,
     )
@@ -75,8 +80,8 @@ private fun ListScreen(model: AppModel, shelf: Shelf) {
     val today = LocalDate.now()
     val news = remember(shelf.news) { shelf.news.associateBy { it.asin } }
     val sales = remember(shelf.books, shelf.prices, today) { shelf.books.filter { shelf.onSale(it, today) }.map { it.asin }.toSet() }
-    val groups = remember(shelf.books, shelf.sort, shelf.flipped, shelf.credit, model.query, model.show, news, sales) {
-        val books = shelf.books.filter {
+    val groups = remember(shelf.books, shelf.recordings, shelf.sort, shelf.flipped, shelf.credit, model.query, model.show, news, sales) {
+        val books = (if (model.show == Show.News) shelf.newsBooks else shelf.books).filter {
             when (model.show) { Show.All -> true; Show.Credit -> shelf.underCredit(it); Show.Sale -> it.asin in sales; Show.Plus -> it.plus; Show.News -> it.asin in news }
         }
         arrange(books, shelf.sort, shelf.flipped, model.query)
@@ -91,6 +96,7 @@ private fun ListScreen(model: AppModel, shelf: Shelf) {
     Column {
         Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             SearchField(model.query, { model.query = it }, Modifier.weight(1f))
+            IconButton(model::openDiscover, enabled = model.signedIn) { Icon(painterResource(R.drawable.ic_discover), "Discover", tint = Look.text) }
             IconButton({ model.page = Page.Settings }) { Icon(painterResource(R.drawable.ic_settings), "Settings", tint = Look.text) }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
@@ -101,7 +107,7 @@ private fun ListScreen(model: AppModel, shelf: Shelf) {
             Choice("Under a credit ${shelf.books.count(shelf::underCredit)}", model.show == Show.Credit) { model.show = Show.Credit }
             Choice("Sale ${sales.size}", model.show == Show.Sale) { model.show = Show.Sale }
             Choice("In Plus ${shelf.books.count { it.plus }}", model.show == Show.Plus) { model.show = Show.Plus }
-            Choice("Changed ${shelf.books.count { it.asin in news }}", model.show == Show.News) { model.show = Show.News }
+            Choice("Changed ${shelf.newsBooks.count { it.asin in news }}", model.show == Show.News) { model.show = Show.News }
         }
         (model.problem ?: if (!model.signedIn) "You're signed out, so this list isn't being updated." else null)?.let { problem ->
             Column(Modifier.padding(horizontal = 16.dp)) {
@@ -122,7 +128,7 @@ private fun ListScreen(model: AppModel, shelf: Shelf) {
             Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp), Look.muted, style = Look.small,
         )
         if (model.show == Show.News) Text(
-            "Price drops, Plus changes and books back on sale from the last $NEWS_DAYS days. Settings has the exact rules.",
+            "Price drops, Plus changes, books back on sale and new books from series you follow, from the last $NEWS_DAYS days. Settings has the exact rules.",
             Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp), Look.muted, style = Look.small,
         )
         HorizontalDivider(color = Look.line)
@@ -138,7 +144,7 @@ private fun ListScreen(model: AppModel, shelf: Shelf) {
                     }
                 }
                 items(group.books, key = { it.asin }) { book ->
-                    BookRow(book, book.asin in sales, news[book.asin], shelf.targets[book.asin], shelf.stars, today) { model.opened = book.asin }
+                    BookRow(book, book.asin in sales, news[book.asin], shelf.targets[book.asin], shelf.stars, today, { model.opened = book.asin })
                     HorizontalDivider(color = Look.line)
                 }
             }
@@ -195,7 +201,7 @@ private fun SearchField(text: String, change: (String) -> Unit, modifier: Modifi
 }
 
 @Composable
-private fun Choice(text: String, selected: Boolean, onClick: () -> Unit) = Box(
+fun Choice(text: String, selected: Boolean, onClick: () -> Unit) = Box(
     Modifier.heightIn(min = 48.dp).selectable(selected, role = Role.RadioButton, onClick = onClick), Alignment.Center,
 ) {
     Text(
@@ -205,7 +211,9 @@ private fun Choice(text: String, selected: Boolean, onClick: () -> Unit) = Box(
 }
 
 @Composable
-private fun BookRow(book: Book, sale: Boolean, news: Alert?, target: Int?, stars: Boolean, today: LocalDate, open: () -> Unit) = Row(
+fun BookRow(
+    book: Book, sale: Boolean, news: Alert?, target: Int?, stars: Boolean, today: LocalDate, open: () -> Unit, more: @Composable ColumnScope.() -> Unit = {},
+) = Row(
     Modifier.fillMaxWidth().clickable(onClick = open).padding(horizontal = 16.dp, vertical = 12.dp), Arrangement.spacedBy(12.dp),
 ) {
     Cover(book, Modifier.size(84.dp))
@@ -223,6 +231,7 @@ private fun BookRow(book: Book, sale: Boolean, news: Alert?, target: Int?, stars
         // Leaving Plus is already in the line above.
         news?.text?.takeUnless { it.startsWith("Leaves Plus") }?.let { Text(it, Modifier.padding(top = 3.dp), Look.good, style = Look.small, fontWeight = FontWeight.Medium) }
         target?.let { Text("Alert at ${money(it)}", Modifier.padding(top = 3.dp), Look.muted, style = Look.tiny) }
+        more()
     }
 }
 

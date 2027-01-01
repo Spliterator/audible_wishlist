@@ -27,69 +27,10 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
-class TestApp : App() {
-    var wishlist = recorded
-    var offline = false
-    var bill: Double? = 14.95
-    val web = Web {
-        if (offline) throw IOException("offline")
-        when (it.url.encodedPath) {
-            "/auth/register" -> Answer(body = REGISTERED)
-            "/auth/token" -> Answer(400)
-            "/1.0/wishlist" -> Answer(body = wishlist.toString())
-            "/1.0/customer/information" -> bill?.let { sum ->
-                Answer(body = """{"customer_details":{"subscription":{"subscription_details":[{"status":"Active","next_bill_amount":{"currency_value":$sum}}]}}}""")
-            } ?: Answer(500)
-            else -> Answer(404)
-        }
-    }
-    override val http get() = web.http
-}
-
 /** The real app on Android's simulated screen, with Audible's recorded reply. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestApp::class, qualifiers = "w390dp-h844dp-420dpi")
-class ScreenTest {
-    @get:Rule val ui = createEmptyComposeRule()
-    private val app get() = ApplicationProvider.getApplicationContext<TestApp>()
-    private var scenario: ActivityScenario<MainActivity>? = null
-
-    @Before fun prepare() { WorkManagerTestInitHelper.initializeTestWorkManager(app); drawCovers(app) }
-    @After fun close() { scenario?.close() }
-
-    private fun open(signedIn: Boolean = true, intent: Intent = Intent(app, MainActivity::class.java)) {
-        if (signedIn) runBlocking { app.audible.finish(Audible.SignIn(), "code") }
-        scenario = ActivityScenario.launch(intent)
-        if (signedIn) see("All ${app.wishlist["products"]!!.jsonArray.size}")
-    }
-    private fun shows(text: String) = ui.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
-    private fun see(text: String) {
-        repeat(300) { ui.waitForIdle(); if (shows(text)) return; Thread.sleep(10); shadowOf(app.mainLooper).idle() }
-        shot("missing " + text.filter(Char::isLetterOrDigit))
-        throw AssertionError("never showed: $text")
-    }
-    private fun tap(text: String) {
-        val node = ui.onNodeWithText(text, substring = true)
-        if (ui.onAllNodes(hasText(text, substring = true) and hasAnyAncestor(hasScrollAction())).fetchSemanticsNodes().isNotEmpty()) node.performScrollTo()
-        node.performClick()
-        ui.waitForIdle()
-    }
-    private fun heard(text: String) = ui.onNodeWithContentDescription(text).assertExists()
-    private fun top(text: String) = ui.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
-    private fun shot(name: String) {
-        val folder = System.getProperty("shots") ?: return
-        File(folder).mkdirs()
-        val picture = ui.onAllNodes(isRoot()).onFirst().captureToImage().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, true)
-        // A book's page is a window of its own, so it's drawn over the list here.
-        ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }?.window?.decorView?.draw(android.graphics.Canvas(picture))
-        File(folder, "$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
-    }
-    private fun change(title: String, vararg changes: Pair<String, JsonElement>) {
-        app.wishlist = JsonObject(app.wishlist + ("products" to JsonArray(app.wishlist["products"]!!.jsonArray.map {
-            if (it.jsonObject["title"]!!.jsonPrimitive.content == title) JsonObject(it.jsonObject + changes) else it
-        })))
-    }
-
+class ScreenTest : Screens() {
     @Test fun `shows the wishlist with prices, ratings and Plus`() {
         open()
         see("$13.49"); see("Read by Nora Vance"); heard("Audible 4.5 out of 5, 1,267 ratings"); heard("Goodreads 3.9 out of 5, 19,346 ratings")
@@ -229,10 +170,6 @@ class ScreenTest {
         see("offline")
         see("Paper Engines")
     }
-
-    private fun work() = runBlocking { TestListenableWorkerBuilder<CheckWorker>(app).build().doWork() }
-    private fun notifications() = shadowOf(app.getSystemService(NotificationManager::class.java)).allNotifications
-        .map { it.extras.getString(Notification.EXTRA_TITLE) + " / " + it.extras.getCharSequence(Notification.EXTRA_TEXT) }
 
     @Test fun `the background check notifies about a sale, and the tap shows it`() {
         // One book is about to leave Plus: the second change. Dated from today, since the app reads the real clock.

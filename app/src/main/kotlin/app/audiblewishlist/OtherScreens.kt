@@ -23,7 +23,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import java.time.LocalDate
 
 @Composable
-private fun Top(title: String, back: () -> Unit) = Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+fun Top(title: String, back: () -> Unit) = Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
     IconButton(back) { Icon(painterResource(R.drawable.ic_back), "Back", tint = Look.text) }
     Text(title, style = Look.title)
 }
@@ -91,6 +91,22 @@ fun SettingsScreen(model: AppModel, shelf: Shelf) = Column(Modifier.fillMaxSize(
         Rule("A book leaves Plus within $LEAVING_DAYS days", rules.leavesPlus) { model.setRules(rules.copy(leavesPlus = it)) }
         Rule("A book can be bought again", rules.buyableAgain) { model.setRules(rules.copy(buyableAgain = it)) }
         Spacer(Modifier.height(16.dp))
+        Text("Following", style = Look.title)
+        Text(
+            if (shelf.follows.isEmpty()) "Follow a series on a book's page or in Discover, and its new books are added to your wishlist automatically."
+            else "New books from these are added to your wishlist automatically, with a notification. New recordings of books you own only get the notification.",
+            style = Look.body, color = Look.muted,
+        )
+        shelf.follows.sortedBy { it.source.name.lowercase() }.forEach { follow ->
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                    Text(follow.source.name, style = Look.body)
+                    if (follow.failed) Text("Couldn't be checked last time", style = Look.small, color = Look.soon)
+                }
+                LinkButton("Unfollow") { model.unfollow(follow.source) }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
         model.problem?.let { Notice(it) }
         if (model.signedIn) QuietButton("Sign out of Audible", Modifier.fillMaxWidth(), !model.busy, model::signOut)
         Text("Audible Wishlist ${BuildConfig.VERSION_NAME}", Modifier.padding(vertical = 16.dp), Look.muted, style = Look.tiny)
@@ -127,6 +143,7 @@ fun amount(typed: String) = typed.trim().replace(',', '.').toDoubleOrNull()?.tak
 fun BookSheet(book: Book, shelf: Shelf, model: AppModel, openBook: (String) -> Unit) = ModalBottomSheet(
     { model.opened = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Look.surface,
 ) {
+    val listed = shelf.books.any { it.asin == book.asin }
     val target = shelf.targets[book.asin]
     var typed by remember(book.asin) { mutableStateOf(target?.let { plain(it / 100.0) }.orEmpty()) }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp), Arrangement.spacedBy(12.dp)) {
@@ -138,6 +155,9 @@ fun BookSheet(book: Book, shelf: Shelf, model: AppModel, openBook: (String) -> U
                 status(book, LocalDate.now())?.let { (text, color) -> Text(text, color = color, style = Look.small) }
             }
         }
+        model.problem?.let { Notice(it) }
+        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) { AddButton(book, shelf, model); SampleButton(book, model) }
+        if (!listed) shelf.news.find { it.asin == book.asin }?.let { Text(it.text, style = Look.small, color = Look.good) }
         Fact("Author", book.authors.joinToString(", "))
         Fact("Narrator", book.narrators.joinToString(", "))
         Fact("Series", book.seriesText())
@@ -153,7 +173,7 @@ fun BookSheet(book: Book, shelf: Shelf, model: AppModel, openBook: (String) -> U
         )
         Fact("Lowest seen", shelf.prices[book.asin]?.minByOrNull { it.price }?.let { "${money(it.price)} on ${shortDate(LocalDate.parse(it.date))}" })
         book.summary?.let(::plainText)?.let { Text(it, style = Look.body, color = Look.muted) }
-        if (!book.owned) {
+        if (listed && !book.owned) {
             Text("Tell me when it costs this or less", style = Look.body)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 NumberField(typed, "$", "", "Price limit") { typed = it }
@@ -162,6 +182,8 @@ fun BookSheet(book: Book, shelf: Shelf, model: AppModel, openBook: (String) -> U
                 if (target != null) LinkButton("Remove") { model.setTarget(book.asin, null); typed = "" }
             }
         }
+        book.sources().forEach { FollowRow(it, shelf, model) }
+        MoreLikeThis(book, shelf, model)
         MainButton("Open in Audible", Modifier.fillMaxWidth()) { openBook(book.asin) }
     }
 }

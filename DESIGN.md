@@ -8,4 +8,5 @@ lines between rows, square covers with 4px corners. Colors and sizes are in `The
   names the sites beside the stars. Numbers are the other choice.
 - A row leads with title and price. People and series are muted, ratings are not.
 - The chosen sort says which way it runs, in words.
+- Actions inside a row (add, undo, play) are underlined words, not buttons or icons.
 - Not wanted: Audible's look, big artwork, a light theme.

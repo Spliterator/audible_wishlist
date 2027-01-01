@@ -28,6 +28,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); take(intent) }
     override fun onStart() { super.onStart(); model.shown() }
+    override fun onStop() { super.onStop(); model.samples.stop() }
 
     private fun take(intent: Intent) {
         if (!intent.getBooleanExtra(SHOW_NEWS, false)) return

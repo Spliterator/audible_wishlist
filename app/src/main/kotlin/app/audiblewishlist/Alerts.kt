@@ -49,6 +49,9 @@ data class Shelf(
     val planCredit: Int? = null,
     /** What a credit costs, as typed in the settings. It replaces the plan's. */
     val ownCredit: Int? = null,
+    val follows: List<Follow> = emptyList(),
+    /** New recordings of owned books. They are in the news but not on the wishlist. */
+    val recordings: List<Book> = emptyList(),
 ) {
     val credit: Int get() = ownCredit ?: planCredit ?: USUAL_CREDIT
 }

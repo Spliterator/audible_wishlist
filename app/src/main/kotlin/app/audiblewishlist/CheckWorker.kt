@@ -14,7 +14,7 @@ private const val WORK = "check"
 private const val CHANNEL = "news"
 const val SHOW_NEWS = "news"
 
-/** Checks the wishlist twice a day while the app is closed. */
+/** Checks the wishlist and the followed series twice a day while the app is closed. */
 class CheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result = try {
         val alerts = (applicationContext as App).check()
@@ -45,14 +45,18 @@ fun tell(context: Context, alerts: List<Alert>) {
     else notify(context, 1, "${alerts.size} wishlist books changed", alerts.map { "${it.title}: ${it.text}" })
 }
 
-private fun notify(context: Context, id: Int, title: String, lines: List<String>) {
+/** A new book from a followed series. Each has a notification of its own, so the next check doesn't replace it. */
+fun tellNew(context: Context, alert: Alert) = notify(context, 3, alert.title, listOf(alert.text), alert.asin)
+
+private fun notify(context: Context, id: Int, title: String, lines: List<String>, tag: String? = null) {
     val manager = context.getSystemService(NotificationManager::class.java)
     manager.createNotificationChannel(NotificationChannel(CHANNEL, "Wishlist alerts", NotificationManager.IMPORTANCE_DEFAULT))
     val intent = Intent(context, MainActivity::class.java).putExtra(SHOW_NEWS, true)
     val open = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-    val style = Notification.InboxStyle()
-    lines.take(6).forEach(style::addLine)
-    if (lines.size > 6) style.setSummaryText("and ${lines.size - 6} more")
-    manager.notify(id, Notification.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_notification)
+    val style = if (lines.size == 1) Notification.BigTextStyle().bigText(lines[0]) else Notification.InboxStyle().also { box ->
+        lines.take(6).forEach(box::addLine)
+        if (lines.size > 6) box.setSummaryText("and ${lines.size - 6} more")
+    }
+    manager.notify(tag, id, Notification.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_notification)
         .setContentTitle(title).setContentText(lines.first()).setStyle(style).setContentIntent(open).setAutoCancel(true).build())
 }

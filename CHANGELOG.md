@@ -9,6 +9,23 @@ push, and add the APK to a GitHub release. Build it on the same PC every time: o
 
 ## [Unreleased]
 
+## [0.5.0] - 2027-01-01
+
+### Added
+
+- Samples: play one from a book's page or from Discover.
+- Discover, behind the compass beside the search box: what you don't have yet from each series and franchise in your library or on your
+  wishlist, by newest, popular or top rated. Add a book to your wishlist there, or undo it.
+- Follow a series, or all of Warhammer: each new book is added to your wishlist once it's out, with a notification. The settings list
+  what you follow.
+- A new recording of a book you own, from a series you follow, isn't added. You get a notification instead, which says whether the narrator is
+  a different one.
+- "More like this" on a book's page.
+
+### Changed
+
+- The app now also reads your library, and can add books to your wishlist. Before, it never changed anything.
+
 ## [0.4.1] - 2027-01-01
 
 ### Changed

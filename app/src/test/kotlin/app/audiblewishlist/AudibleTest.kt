@@ -75,6 +75,37 @@ class AudibleTest {
         fails { audible.creditPrice() }
     }
 
+    @Test fun `reads a publisher page by page, and knows the last one`() {
+        signIn()
+        web.answer = { Answer(body = """{"products":[{"asin":"a","title":"A"},{"asin":"gone"}],"total_results":787}""") }  // Black Library, 2027-01-01
+        val (books, more) = runBlocking { audible.published("Black Library", Order.Newest, 14) }
+        assertEquals(listOf("a"), books.map { it.asin }); assertTrue(more)
+        assertFalse("787 books end on page 15", runBlocking { audible.published("Black Library", Order.Newest, 15) }.second)
+        assertEquals("-ReleaseDate", web.to("/1.0/catalog/products")[0].url.queryParameter("products_sort_by"))
+    }
+
+    @Test fun `reads a long series in parts`() {
+        signIn()
+        web.answer = { request ->
+            val asins = request.url.queryParameter("asins")!!.split(",")
+            Answer(body = buildJsonObject { putJsonArray("products") { asins.forEach { addJsonObject { put("asin", it); put("title", it) } } } }.toString())
+        }
+        val all = (1..172).map { "B$it" }
+        assertEquals(all, runBlocking { audible.books(all) }.map { it.asin })
+        assertEquals(listOf(50, 50, 50, 22), web.to("/1.0/catalog/products").map { it.url.queryParameter("asins")!!.split(",").size })
+    }
+
+    @Test fun `adds and removes a wishlist book`() {
+        signIn()
+        web.answer = { Answer(if (it.method == "POST") 201 else 204, "") }
+        runBlocking { audible.add("B01"); audible.remove("B01") }
+        val (add, remove) = web.requests.takeLast(2)
+        assertEquals("""{"asin":"B01"}""", body(add)); assertEquals("/1.0/wishlist", add.url.encodedPath)
+        assertEquals("DELETE /1.0/wishlist/B01", "${remove.method} ${remove.url.encodedPath}")
+        web.answer = { Answer(500) }
+        fails { audible.add("B01") }; fails { audible.remove("B01") }
+    }
+
     @Test fun `gets a new token when the old one runs out, and keeps it`() {
         signIn()
         now += 3_600_000

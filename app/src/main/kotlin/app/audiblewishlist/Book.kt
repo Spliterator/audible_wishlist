@@ -7,7 +7,7 @@ import kotlin.math.roundToInt
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.*
 
-/** One wishlist book. Prices are in cents. */
+/** One book, on the wishlist or not. Prices are in cents. */
 @Serializable
 data class Book(
     val asin: String,
@@ -16,10 +16,14 @@ data class Book(
     val authors: List<String> = emptyList(),
     val narrators: List<String> = emptyList(),
     val series: String? = null,
+    val seriesId: String? = null,
     val number: String? = null,
     /** What the Franchise sort groups by. Wider than the series: all of Black Library is "Warhammer". */
     val franchise: String? = null,
+    val publisher: String? = null,
     val cover: String? = null,
+    /** The address of a sample, an MP3 of a few minutes. */
+    val sample: String? = null,
     val minutes: Int? = null,
     val released: String? = null,
     val added: String = "",
@@ -38,7 +42,7 @@ data class Book(
 )
 
 /** Publishers whose many series belong to one franchise. */
-private val FRANCHISES = mapOf("Black Library" to "Warhammer", "The Great Courses" to "The Great Courses")
+val FRANCHISES = mapOf("Black Library" to "Warhammer", "The Great Courses" to "The Great Courses")
 private val NUMBER = Regex("""\d+(\.\d+)?(-\d+(\.\d+)?)?""")
 
 fun readBook(json: JsonObject): Book {
@@ -58,8 +62,11 @@ fun readBook(json: JsonObject): Book {
         authors = json.list("authors").mapNotNull { it.text("name") },
         narrators = json.list("narrators").mapNotNull { it.text("name") },
         series = name?.removePrefix("Archived: "),
+        seriesId = series.firstOrNull { it.text("title") == name }?.text("asin"),
         number = series.firstOrNull { it.text("title") == name }?.text("sequence")?.takeIf(NUMBER::matches),
         franchise = FRANCHISES[json.text("publisher_name")] ?: name,
+        publisher = json.text("publisher_name"),
+        sample = json.text("sample_url"),
         cover = json.child("product_images")?.text("500"),
         minutes = json.number("runtime_length_min")?.toInt(),
         released = json.text("release_date"),

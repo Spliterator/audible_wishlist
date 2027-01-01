@@ -22,11 +22,17 @@ The books and covers in these pictures are made up.
 - **See** what's in Plus, when it leaves, what you own and what isn't for sale.
 - **Alerts**, checked twice a day: a price below a credit, a price limit for all books or for one, a big price drop, a book joining or leaving Plus,
   a book that can be bought again. **Changed** lists the last two weeks of them.
+- **Samples** play right in the app.
+- **Discover** shows what you don't have yet from each series and franchise you read, by newest, popular or top rated, and adds books to
+  your wishlist. A book's own page has similar ones.
+- **Follow** a series, or all of Warhammer, and each new book is added to your wishlist once it's out, with a notification. For a new
+  recording of a book you own, you only get the notification, which says whether the narrator is a different one.
 - **Ratings** as stars (orange for Audible, green for Goodreads) or as numbers.
 
-Alerts, ratings and the credit price are set behind the button beside the search box.
+Alerts, ratings, the credit price and what you follow are set behind the button beside the search box.
 
-It only reads the wishlist and your plan's price. Add and remove books in Audible. Works with audible.com (US) accounts.
+It reads your wishlist, your library and your plan's price. It changes your wishlist only when you add a book here or follow a series.
+To remove a book, use Audible. Works with audible.com (US) accounts.
 
 ## Setting it up
 

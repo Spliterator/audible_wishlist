@@ -27,12 +27,15 @@ private const val DEVICE_TYPE = "A2CZJZGLK2JJVM"
 private const val APP_VERSION = "4.60"
 private const val MARKETPLACE = "AF2M0KC94RCEA"  // audible.com
 private const val PAGE = 50
-private const val PARTS = "contributors,customer_rights,goodreads_ratings,media,price,product_attrs,product_desc,product_extended_attrs,rating,series"
+private const val PARTS = "contributors,customer_rights,goodreads_ratings,media,price,product_attrs,product_desc,product_extended_attrs,rating,sample,series"
 
 /** What each plan bills, and how many credits that buys (audible.com, 2026). Audible's reply doesn't count the credits. */
 private val PLANS = mapOf(1495 to 1, 2295 to 2, 14950 to 12, 22950 to 24)
 
-/** The part of Audible this app uses. It only reads the wishlist and the plan's price, and never changes anything. */
+/** How Discover sorts. `code` is Audible's name for it. */
+enum class Order(val label: String, val code: String) { Newest("Newest", "-ReleaseDate"), Popular("Popular", "BestSellers"), Top("Top rated", "AvgRating") }
+
+/** The part of Audible this app uses. The only things it ever changes are wishlist entries: `add` and `remove`. */
 class Audible(private val http: OkHttpClient, folder: File, private val clock: () -> Long = System::currentTimeMillis) {
     private val login = Saved(File(folder, "login.json"), Login.serializer(), Login())
     private val refreshing = Mutex()
@@ -152,6 +155,58 @@ class Audible(private val http: OkHttpClient, folder: File, private val clock: (
         }
     }
 
+    /** Every book in the library, without the descriptions. That includes Plus books that aren't owned. */
+    suspend fun library(): List<Book> {
+        val books = mutableListOf<Book>()
+        for (page in 1..20) {  // Unlike the wishlist, pages count from 1.
+            val json = get("library", "num_results" to "$LIBRARY_PAGE", "page" to "$page", "response_groups" to "contributors,customer_rights,product_attrs,product_desc,series")
+            val found = (json["items"] as? JsonArray ?: throw IOException("Audible's reply had no library in it")).filterIsInstance<JsonObject>()
+            found.mapTo(books) { readBook(it).copy(summary = null) }
+            if (found.size < LIBRARY_PAGE) break
+        }
+        return books
+    }
+
+    /** The IDs of all books in a series, placeholders for future ones included. */
+    suspend fun series(id: String): List<String> {
+        val parts = get("catalog/products/$id", "response_groups" to "relationships")["product"].at("relationships") as? JsonArray
+            ?: throw IOException("Audible didn't say which books are in this series")
+        return parts.filter { it.at("relationship_to_product").string() == "child" }.mapNotNull { it.at("asin").string() }.distinct()
+    }
+
+    suspend fun books(asins: List<String>): List<Book> = asins.chunked(PAGE).flatMap { some ->
+        get("catalog/products", "asins" to some.joinToString(","), "num_results" to "$PAGE", *DETAILS).books("products")
+    }
+
+    /** One page of a publisher's books, and whether there are more. Pages count from 0, and too high a page repeats the last one. */
+    suspend fun published(publisher: String, order: Order, page: Int): Pair<List<Book>, Boolean> {
+        val json = get("catalog/products", "publisher" to publisher, "products_sort_by" to order.code, "num_results" to "$PAGE", "page" to "$page", *DETAILS)
+        return json.books("products") to ((page + 1) * PAGE < (json["total_results"].string()?.toIntOrNull() ?: 0))
+    }
+
+    suspend fun similar(asin: String): List<Book> =
+        get("catalog/products/$asin/sims", "similarity_type" to "RawSimilarities", "num_results" to "20", *DETAILS).books("similar_products")
+
+    /** Adding a book that's already there changes nothing. */
+    suspend fun add(asin: String) {
+        val body = buildJsonObject { put("asin", asin) }.toString().toRequestBody(JSON)
+        val reply = authorized(Request.Builder().url("https://api.audible.com/1.0/wishlist").post(body))
+        if (reply.code !in 200..299) throw IOException("Audible didn't add the book (${reply.code})")
+    }
+
+    suspend fun remove(asin: String) {
+        val reply = authorized(Request.Builder().url("https://api.audible.com/1.0/wishlist/$asin").delete())
+        if (reply.code !in 200..299) throw IOException("Audible didn't remove the book (${reply.code})")
+    }
+
+    private suspend fun get(path: String, vararg query: Pair<String, String>): JsonObject {
+        val url = "https://api.audible.com/1.0/$path".toHttpUrl().newBuilder()
+        query.forEach { (name, value) -> url.addQueryParameter(name, value) }
+        val reply = authorized(Request.Builder().url(url.build()))
+        if (reply.code != 200) throw IOException("Audible answered with an error (${reply.code})")
+        return reply.json()
+    }
+
     private suspend fun authorized(request: Request.Builder): Reply {
         val token = token(null)
         val reply = send(request.header("x-amz-access-token", token).build())
@@ -193,7 +248,11 @@ class Audible(private val http: OkHttpClient, folder: File, private val clock: (
     }
 
     private companion object {
+        const val LIBRARY_PAGE = 1000
+        val DETAILS = arrayOf("image_sizes" to "500", "response_groups" to PARTS)
         val JSON = "application/json".toMediaType()
+        // Delisted books can come without a title.
+        fun JsonObject.books(name: String) = (get(name) as? JsonArray).orEmpty().filterIsInstance<JsonObject>().filter { it["title"].string() != null }.map(::readBook)
         fun JsonElement?.at(name: String): JsonElement? = (this as? JsonObject)?.get(name)
         fun JsonElement?.string(): String? = (this as? JsonPrimitive)?.contentOrNull
     }
