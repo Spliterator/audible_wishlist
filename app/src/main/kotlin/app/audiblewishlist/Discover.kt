@@ -68,7 +68,7 @@ fun DiscoverScreen(model: AppModel, shelf: Shelf) {
                     book.otherRecordings(library.books).firstOrNull()?.let {
                         Text("You own another recording, read by ${it.narrators.joinToString(", ")}", style = Look.small, color = Look.muted)
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) { AddButton(book, shelf, model); SampleButton(book, model) }
+                    BookActions(book, shelf, model, Modifier.padding(top = 6.dp))
                 }
                 HorizontalDivider(color = Look.line)
             }
@@ -107,22 +107,29 @@ fun FollowRow(source: Source, shelf: Shelf, model: AppModel) {
     }
 }
 
+/** They wrap when the text is large. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AddButton(book: Book, shelf: Shelf, model: AppModel) {
+fun BookActions(book: Book, shelf: Shelf, model: AppModel, modifier: Modifier = Modifier) = FlowRow(
+    modifier, Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically,
+) { AddButton(book, shelf, model); SampleButton(book, model) }
+
+@Composable
+private fun AddButton(book: Book, shelf: Shelf, model: AppModel) {
     val waiting = book.asin in model.waiting
     val there = shelf.books.any { it.asin == book.asin }
-    if (!there) LinkButton(if (waiting) "One moment" else "Add to wishlist", enabled = !waiting && model.signedIn) { model.add(book) }
+    if (!there) SmallButton(if (waiting) "One moment" else "Add to wishlist", solid = true, enabled = !waiting && model.signedIn) { model.add(book) }
     else if (book.asin in model.added) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("On your wishlist", style = Look.small, color = Look.good)
-        LinkButton(if (waiting) "One moment" else "Undo", enabled = !waiting && model.signedIn) { model.undo(book) }
+        Text("On wishlist", style = Look.small, color = Look.good)
+        SmallButton(if (waiting) "One moment" else "Undo", enabled = !waiting && model.signedIn) { model.undo(book) }
     }
 }
 
 @Composable
-fun SampleButton(book: Book, model: AppModel) {
+private fun SampleButton(book: Book, model: AppModel) {
     if (book.sample == null) return
     val now = model.samples.now?.takeIf { it.asin == book.asin }
-    LinkButton(if (now == null) "Play sample" else if (now.loading) "Loading sample" else "Stop sample") { model.samples.toggle(book) }
+    SmallButton(if (now == null) "Play sample" else if (now.loading) "Loading sample" else "Stop sample") { model.samples.toggle(book) }
 }
 
 /** Similar books on a book's page. Without an answer there's simply no such row. */

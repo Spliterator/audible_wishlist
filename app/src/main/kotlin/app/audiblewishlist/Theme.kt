@@ -58,6 +58,17 @@ fun QuietButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = 
     ButtonDefaults.outlinedButtonColors(contentColor = Look.text), border = BorderStroke(1.dp, Look.outline),
 ) { Text(text, style = Look.body, fontWeight = FontWeight.Medium) }
 
+/** A button small enough to sit beside another one in a list row. Solid for the main action. */
+@Composable
+fun SmallButton(text: String, solid: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) = Button(
+    onClick, Modifier.heightIn(min = 40.dp), enabled, RoundedCornerShape(8.dp),
+    ButtonDefaults.buttonColors(
+        containerColor = if (solid) Look.text else Look.raised, contentColor = if (solid) Look.background else Look.text,
+        disabledContainerColor = Look.raised, disabledContentColor = Look.muted,
+    ),
+    border = if (solid) null else BorderStroke(1.dp, Look.outline), contentPadding = PaddingValues(horizontal = 12.dp),
+) { Text(text, style = Look.small, fontWeight = FontWeight.Medium, maxLines = 1) }
+
 @Composable
 fun LinkButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) = TextButton(
     onClick, modifier.heightIn(min = 48.dp), enabled, contentPadding = PaddingValues(0.dp),

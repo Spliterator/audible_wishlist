@@ -9,6 +9,12 @@ push, and add the APK to a GitHub release. Build it on the same PC every time: o
 
 ## [Unreleased]
 
+## [0.5.1] - 2027-01-01
+
+### Changed
+
+- "Add to wishlist", "Undo" and "Play sample" are now real buttons, so they are easier to find.
+
 ## [0.5.0] - 2027-01-01
 
 ### Added

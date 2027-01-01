@@ -70,12 +70,13 @@ class DiscoverTest : Screens() {
     @Test fun `a book is added from Discover, and undone`() {
         discover()
         button("Third Crossing", "Add to wishlist").performClick()
-        see("On your wishlist")
+        see("On wishlist")
         assertTrue("B0103" in app.onList)
+        assertEquals("the buttons stay on one line", top("Undo"), button("Third Crossing", "Play sample").fetchSemanticsNode().positionInRoot.y)
         assertTrue(app.shelf.value.books.any { it.asin == "B0103" })
         shot("discover added")
         tap("Undo")
-        repeat(300) { ui.waitForIdle(); if (!shows("On your wishlist")) return@repeat; Thread.sleep(10); shadowOf(app.mainLooper).idle() }
+        repeat(300) { ui.waitForIdle(); if (!shows("On wishlist")) return@repeat; Thread.sleep(10); shadowOf(app.mainLooper).idle() }
         assertFalse("B0103" in app.onList)
         assertFalse(app.shelf.value.books.any { it.asin == "B0103" })
     }
@@ -138,7 +139,7 @@ class DiscoverTest : Screens() {
         shot("recording")
         tap("Departure")
         tap("Add to wishlist")
-        see("On your wishlist")
+        see("On wishlist")
         assertTrue("B0106" in app.onList)
     }
 

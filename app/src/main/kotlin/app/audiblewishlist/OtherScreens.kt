@@ -156,7 +156,7 @@ fun BookSheet(book: Book, shelf: Shelf, model: AppModel, openBook: (String) -> U
             }
         }
         model.problem?.let { Notice(it) }
-        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) { AddButton(book, shelf, model); SampleButton(book, model) }
+        BookActions(book, shelf, model)
         if (!listed) shelf.news.find { it.asin == book.asin }?.let { Text(it.text, style = Look.small, color = Look.good) }
         Fact("Author", book.authors.joinToString(", "))
         Fact("Narrator", book.narrators.joinToString(", "))

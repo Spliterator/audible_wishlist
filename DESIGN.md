@@ -8,5 +8,6 @@ lines between rows, square covers with 4px corners. Colors and sizes are in `The
   names the sites beside the stars. Numbers are the other choice.
 - A row leads with title and price. People and series are muted, ratings are not.
 - The chosen sort says which way it runs, in words.
-- Actions inside a row (add, undo, play) are underlined words, not buttons or icons.
+- What you can do with a book (add, undo, play a sample) is a real button, in a list row too: solid for adding, outlined for the rest.
+  Underlined words there were too easy to miss.
 - Not wanted: Audible's look, big artwork, a light theme.
