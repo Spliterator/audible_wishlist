@@ -85,7 +85,7 @@ class ScreenTest {
         File(folder, "$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
     private fun change(title: String, vararg changes: Pair<String, JsonElement>) {
-        app.wishlist = JsonObject(recorded + ("products" to JsonArray(recorded["products"]!!.jsonArray.map {
+        app.wishlist = JsonObject(app.wishlist + ("products" to JsonArray(app.wishlist["products"]!!.jsonArray.map {
             if (it.jsonObject["title"]!!.jsonPrimitive.content == title) JsonObject(it.jsonObject + changes) else it
         })))
     }
@@ -235,6 +235,11 @@ class ScreenTest {
         .map { it.extras.getString(Notification.EXTRA_TITLE) + " / " + it.extras.getCharSequence(Notification.EXTRA_TEXT) }
 
     @Test fun `the background check notifies about a sale, and the tap shows it`() {
+        // One book is about to leave Plus: the second change. Dated from today, since the app reads the real clock.
+        change("The Curious Mind", "customer_rights" to buildJsonObject {
+            put("is_consumable", true); put("is_consumable_indefinitely", false)
+            put("is_consumable_until", "${java.time.LocalDate.now().plusDays(5)}T12:00:00Z")
+        })
         runBlocking { app.audible.finish(Audible.SignIn(), "code"); app.check() }
         change("Deep Stair", "price" to buildJsonObject { putJsonObject("lowest_price") { put("base", 4.989999771118164) } })
         assertEquals(ListenableWorker.Result.success(), work())
